@@ -4,8 +4,8 @@ import { Icon, Picture } from '@/components/ui';
 import { rupees } from '@/lib/format';
 
 export type Facets = Schemas['Filters'];
-export const LISTS = ['category', 'fabric', 'occasion', 'colour'] as const;
-export const FILTER_KEYS = [...LISTS, 'minPrice', 'maxPrice', 'inStock', 'newArrival'] as const;
+export const LISTS = ['category', 'fabric', 'occasion'] as const;
+export const FILTER_KEYS = [...LISTS, 'minPrice', 'maxPrice', 'inStock', 'newArrival', 'trending'] as const;
 export const listOf = (p: URLSearchParams, key: string) => p.get(key)?.split(',').filter(Boolean) ?? [];
 export const without = (p: URLSearchParams, key: string, value?: string) => {
   const next = new URLSearchParams(p);
@@ -27,6 +27,7 @@ export function chipsOf(p: URLSearchParams, f: Facets | undefined) {
   if (max) chips.push({ id: 'max', label: `Up to ${rupees(max * 100)}`, next: without(p, 'maxPrice') });
   if (p.get('inStock') === 'true') chips.push({ id: 'stock', label: 'In stock', next: without(p, 'inStock') });
   if (p.get('newArrival') === 'true') chips.push({ id: 'new', label: 'New arrivals', next: without(p, 'newArrival') });
+  if (p.get('trending') === 'true') chips.push({ id: 'trending', label: 'Trending', next: without(p, 'trending') });
   return chips;
 }
 
@@ -52,12 +53,6 @@ const Row = ({ label, checked, onChange, image }: Choice & { image?: string | nu
     <span aria-hidden="true" className={`grid size-5 place-items-center rounded-[4px] border ${checked ? 'border-primary bg-primary text-on-primary' : 'border-muted bg-surface'}`}>{checked && <Icon name="check" className="size-4" />}</span>
   </label>
 );
-const Swatch = ({ label, checked, onChange, hex }: Choice & { hex: string }) => (
-  <label className="relative flex flex-col items-center gap-1 rounded-md py-1 text-center"><input type="checkbox" checked={checked} onChange={onChange} className={cover} />
-    <span aria-hidden="true" className={`size-9 rounded-full border border-line ring-offset-2 ring-offset-surface ${checked ? 'ring-2 ring-primary' : 'peer-hover:ring-1 peer-hover:ring-gold'}`} style={{ background: hex }} />
-    <span className={`text-[13px] leading-tight ${checked ? 'font-bold' : ''}`}>{label}</span>
-  </label>
-);
 function PriceField({ label, value, placeholder, onCommit }: { label: string; value: string; placeholder: string; onCommit: (v: string) => void }) {
   const id = useId();
   return (
@@ -68,23 +63,32 @@ function PriceField({ label, value, placeholder, onCommit }: { label: string; va
     </div>
   );
 }
+const RANGES = [{ min: '', max: '2000', label: 'Under ₹2,000' }, { min: '2000', max: '5000', label: '₹2,000 to ₹5,000' }, { min: '5000', max: '10000', label: '₹5,000 to ₹10,000' }, { min: '10000', max: '', label: 'Over ₹10,000' }];
 /** The same fields serve the side panel (changes at once) and the phone sheet (changes on Apply). */
 export function FilterFields({ facets: f, params: p, onChange }: { facets: Facets; params: URLSearchParams; onChange: (next: URLSearchParams) => void }) {
   const toggle = (key: string, value: string) => { const now = listOf(p, key); onChange(withValue(p, key, (now.includes(value) ? now.filter((x) => x !== value) : [...now, value]).join(','))); };
   const flag = (key: string) => onChange(withValue(p, key, p.get(key) === 'true' ? '' : 'true'));
   const picks = (key: string, slug: string, label: string) => ({ label, checked: listOf(p, key).includes(slug), onChange: () => toggle(key, slug) });
+  // Ranges with nothing in the store are left out.
+  const ranges = RANGES.filter((r) => f.minPaise <= (Number(r.max) || 1e9) * 100 && f.maxPaise >= Number(r.min) * 100);
   return (
     <div>
       {f.categories.length > 0 && <Group title="Category">{f.categories.map((g) => <Row key={g.slug} image={g.image} {...picks('category', g.slug, g.name)} />)}</Group>}
-      {([['Fabric', 'fabric', f.fabrics], ['Occasion', 'occasion', f.occasions]] as const).map(([title, key, items]) => items.length > 0 && <Group key={key} title={title}><div className="flex flex-wrap gap-2">{items.map((g) => <Pill key={g.slug} {...picks(key, g.slug, g.name)} />)}</div></Group>)}
-      {f.colours.length > 0 && <Group title="Colour"><div className="grid grid-cols-4 gap-x-1 gap-y-2">{f.colours.map((c) => <Swatch key={c.name} hex={c.hex} {...picks('colour', c.name, c.name)} />)}</div></Group>}
+      {f.fabrics.length > 0 && <Group title="Fabric"><div className="flex flex-wrap gap-2">{f.fabrics.map((g) => <Pill key={g.slug} {...picks('fabric', g.slug, g.name)} />)}</div></Group>}
       <Group title="Price in rupees">
+        <div className="mb-4 flex flex-wrap gap-2">
+          {ranges.map(({ min, max, label }) => {
+            const on = (p.get('minPrice') ?? '') === min && (p.get('maxPrice') ?? '') === max;
+            return <Pill key={label} label={label} checked={on} onChange={() => onChange(withValue(withValue(p, 'minPrice', on ? '' : min), 'maxPrice', on ? '' : max))} />;
+          })}
+        </div>
         <div className="flex gap-3">
           <PriceField label="From" value={p.get('minPrice') ?? ''} placeholder={String(Math.floor(f.minPaise / 100))} onCommit={(v) => onChange(withValue(p, 'minPrice', v))} />
           <PriceField label="Up to" value={p.get('maxPrice') ?? ''} placeholder={String(Math.ceil(f.maxPaise / 100))} onCommit={(v) => onChange(withValue(p, 'maxPrice', v))} />
         </div>
       </Group>
-      <Group title="Availability"><Row label="In stock only" checked={p.get('inStock') === 'true'} onChange={() => flag('inStock')} /><Row label="New arrivals only" checked={p.get('newArrival') === 'true'} onChange={() => flag('newArrival')} /></Group>
+      {f.occasions.length > 0 && <Group title="Occasion"><div className="flex flex-wrap gap-2">{f.occasions.map((g) => <Pill key={g.slug} {...picks('occasion', g.slug, g.name)} />)}</div></Group>}
+      <Group title="Availability"><Row label="In stock only" checked={p.get('inStock') === 'true'} onChange={() => flag('inStock')} /><Row label="New arrivals only" checked={p.get('newArrival') === 'true'} onChange={() => flag('newArrival')} /><Row label="Trending only" checked={p.get('trending') === 'true'} onChange={() => flag('trending')} /></Group>
     </div>
   );
 }

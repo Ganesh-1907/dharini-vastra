@@ -42,7 +42,7 @@ export function SizesDialog({ rows, onClose, onAdd }: { rows: VariantForm[]; onC
             </div>
           </fieldset>
           <Check label="Also offer it unstitched" checked={unstitched} onChange={setUnstitched} />
-          <Field label="Opening quantity for each">{(a) => <NumberBox {...a} value={stock} onChange={setStock} />}</Field>
+          <Field label="Opening quantity for each">{(a) => <NumberBox {...a} value={stock} onChange={setStock} placeholder="10" />}</Field>
         </>
       ) : <p>Type a colour name in the first row, then come back here to add its sizes.</p>}
     </FormDialog>

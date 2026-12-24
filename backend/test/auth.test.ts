@@ -140,5 +140,6 @@ describe('who may do what', () => {
     const live = { ...process.env, NODE_ENV: 'production', USER_JWT_SECRET: 'a'.repeat(40), ADMIN_JWT_SECRET: 'b'.repeat(40) } as NodeJS.ProcessEnv;
     expect(() => loadEnv(live)).toThrow(/PAYMENT_PROVIDER=mock/);
     expect(() => loadEnv(live)).toThrow(/SMS_PROVIDER=console/);
+    expect(() => loadEnv({ ...live, SMS_PROVIDER: 'off' })).not.toThrow(/SMS/);
   });
 });

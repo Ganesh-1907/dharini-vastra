@@ -140,6 +140,23 @@ describe('browsing', () => {
     await a.call('patch', '/admin/settings', { home: { bestSellerMinOrders: 1 } });
     expect((await api('get', '/home')).bestSellers[0].slug).toBe(p.slug);
   });
+  it('fills the home sections in the order the admin chose', async () => {
+    const a = await admin('STAFF');
+    const [x, y, z] = [(await product()).product, (await product()).product, (await product()).product];
+    const put = (ids: string[], status = 200) => a.call('put', '/admin/home/trending', { ids }, status);
+    const shown = async () => (await api('get', '/home')).trending.map((p: { id: string }) => p.id);
+    expect(await shown()).toEqual([]);
+    await put([z.id, x.id, y.id]);
+    expect(await shown()).toEqual([z.id, x.id, y.id]);
+    await put([y.id, z.id]);
+    expect(await shown()).toEqual([y.id, z.id]);
+    await db.product.update({ where: { id: y.id }, data: { status: 'DRAFT' } });
+    expect(await shown()).toEqual([z.id]);
+    expect((await a.call('get', '/admin/home/trending')).map((p: { id: string }) => p.id)).toEqual([y.id, z.id]);
+    expect((await api('get', '/products?trending=true')).total).toBe(1);
+    await put(['00000000-0000-4000-8000-000000000000'], 404);
+    expect(await shown()).toEqual([z.id]);
+  });
   it('keeps samples out of the sitemap', async () => {
     const [real, sample] = [await product(), await product()];
     await db.product.update({ where: { id: sample.product.id }, data: { isSample: true } });
@@ -155,8 +172,16 @@ describe('browsing', () => {
     await c.call('post', `/orders/${gone.id}/cancel`, { reason: 'x' });
     const d = await a.call('get', '/admin/dashboard');
     expect(d.today).toEqual({ salesPaise: o.totalPaise, orders: 1 });
-    expect(d.lowCount).toBe(1);
-    expect(d.daily).toHaveLength(30);
-    expect(d.daily.at(-1).salesPaise).toBe(o.totalPaise);
+    expect([d.trend.day.length, d.trend.week.length, d.trend.month.length]).toEqual([30, 12, 12]);
+    for (const list of Object.values(d.trend) as { salesPaise: number; orders: number }[][]) expect(list.at(-1)).toMatchObject({ salesPaise: o.totalPaise, orders: 1 });
+    expect(d.products).toMatchObject({ total: 1, published: 1, samples: 0 });
+
+    // An older order counts in the totals and in one earlier month only.
+    await db.order.update({ where: { id: o.id }, data: { placedAt: new Date(Date.now() - 100 * 86_400_000) } });
+    const later = await a.call('get', '/admin/dashboard');
+    expect([later.today, later.week, later.month].map((s) => s.orders)).toEqual([0, 0, 0]);
+    expect(later.allTime).toEqual({ salesPaise: o.totalPaise, orders: 1 });
+    const sum = (list: { orders: number }[]) => list.reduce((n, x) => n + x.orders, 0);
+    expect([sum(later.trend.day), sum(later.trend.week), sum(later.trend.month)]).toEqual([0, 0, 1]);
   });
 });

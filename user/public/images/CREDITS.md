@@ -1,6 +1,6 @@
 # Where the pictures come from
 
-The first hero slide (`hero-temple`) and the four occasion cards (`wear-*`) were made by the owner with Google Gemini in December 2026. They carry Gemini's small sparkle mark in the lower right where the crop includes it.
+Both hero slides (`hero-temple`, `hero-palace`), the four occasion cards (`drape-*`), five of the six category pictures (`cat-*`, all but `cat-cotton`) and the four `zari-*` sample products were made by the owner with Google Gemini in December 2026. Some carry Gemini's small sparkle mark in the lower right.
 
 Every other site picture and sample product photo was cut from two reference designs supplied by the owner in December 2026 (labelled "Banaraya" and "LuxeBloom"). The other brands' names and text were removed, and the pictures were enlarged four times with an AI upscaler, because the originals were only 736 pixels wide.
 

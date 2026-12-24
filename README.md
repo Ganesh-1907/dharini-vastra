@@ -86,7 +86,7 @@ Keep all three under one domain, or logins will not be remembered.
    - `API_URL`, `USER_URL`, `ADMIN_URL` with `https://`
    - two different secrets, each from `openssl rand -hex 32`
    - `WEB_DIST_DIR=../user/dist`
-   - real payment, email and SMS keys. The server will not start without them.
+   - real payment, email and SMS keys. The server will not start without them. `SMS_PROVIDER=off` is allowed: people then sign up by email only.
 3. Set `VITE_API_URL=https://api.example.com` in `user/.env` and `admin/.env`. It is fixed at build time.
 4. Install and build:
 
@@ -100,7 +100,7 @@ for app in backend user admin; do (cd $app && npm ci && npm run build); done
 (cd backend && npm run db:migrate && npm run seed:admin && npm run seed:content)
 ```
 
-6. Keep `npm start` running in `backend/` with systemd or PM2.
+6. Keep `npm start` running in `backend/` with systemd or PM2. Set `HOST=127.0.0.1` so it is reached only through Nginx.
 7. Configure Nginx:
 
 ```nginx
@@ -132,7 +132,7 @@ sudo certbot --nginx -d www.example.com -d api.example.com -d admin.example.com
 9. In Razorpay, add the webhook `https://api.example.com/api/v1/payments/webhook` with the events listed in `backend/.env.example`.
 10. Place one small real order, then refund it.
 
-If photos are stored on the server (`STORAGE_PROVIDER=local`), back up `backend/storage/` too.
+If photos are stored on the server (`STORAGE_PROVIDER=local`), back up `backend/storage/` too. To move them to Cloudflare R2 later, fill in the R2 keys, run `npm run storage:to-r2` in `backend/`, then set `STORAGE_PROVIDER=r2`.
 
 To update later: back up the database, get the new code, repeat step 4, run `npm run db:migrate`, then restart the backend.
 
@@ -143,10 +143,27 @@ Everything is set in `backend/.env`. Each key is explained in `backend/.env.exam
 | Service | Setting | Where to get it |
 |---|---|---|
 | Payments | `PAYMENT_PROVIDER=razorpay` | Razorpay dashboard, API keys and Webhooks |
-| Email | `EMAIL_PROVIDER=smtp` | Your email provider's SMTP details |
-| SMS | `SMS_PROVIDER=msg91` | MSG91, with DLT-approved templates |
-| Photos | `STORAGE_PROVIDER=s3` (optional) | AWS S3, Cloudflare R2 or similar |
+| Email | `EMAIL_PROVIDER=smtp` | Your email provider's SMTP details. Gmail needs an App password |
+| SMS | `SMS_PROVIDER=msg91`, or `off` for email only | MSG91, with DLT-approved templates |
+| Photos | `STORAGE_PROVIDER=r2` (optional) | Cloudflare dashboard, R2, Manage API tokens |
 | Push | `PUSH_PROVIDER=fcm` (optional) | Firebase service account |
+
+## Who can open the admin panel
+
+- **Team members** added on the Team page. They have their own password.
+- **Customers with a role.** The person signs up in the store and confirms their email. Then set their role in the database. They log in to the admin panel with the same email and password.
+
+| `role` in the `User` table | What they can do |
+|---|---|
+| `CUSTOMER` | Shop only (everyone starts here) |
+| `ADMIN` | Products, orders, customers and reviews |
+| `SUPER_ADMIN` | Everything, with settings and team |
+
+```bash
+docker exec -it dharini-vastra-db-1 psql -U dharini -d dharini -c "UPDATE \"User\" SET role = 'SUPER_ADMIN' WHERE email = 'person@example.com'"
+```
+
+Set it back to `CUSTOMER` to end their access at once. Anyone with access can use **Forgot your password?** on the admin log in page.
 
 ## Mobile app
 
@@ -206,6 +223,12 @@ The customer gets a message at each step. For cash on delivery, mark the cash co
 **Coupons.** Set a percentage or an amount, the smallest order, the dates and how many times it can be used.
 
 **Reviews.** Only buyers who received the item can write one. It appears after you approve it.
+
+**Home page products.** In Home page products, choose and order the sarees under New arrivals, Trending and More from the collection. The same three marks are on each product's own page.
+
+**Contact and social media.** In Settings, then Store, enter the email, phone, address, Instagram, Facebook, YouTube and Twitter pages. They show in the store footer beside the logo and on the contact page. Empty ones are left out.
+
+**Shop by category.** In Categories and fabrics, add a category with its name and picture, and use the arrows to order them. They appear on the home page and in the shop filter at once. While adding a saree, the owner can also add a new category or fabric from the form.
 
 **Photos and pages.** In Content, change the home page slides, banners, lookbook, categories, fabrics, occasions and policy pages.
 

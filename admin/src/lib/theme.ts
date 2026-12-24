@@ -8,9 +8,9 @@ const media = matchMedia('(prefers-color-scheme: dark)');
 function read(): ThemeChoice {
   try {
     const v = localStorage.getItem(KEY);
-    return v === 'light' || v === 'dark' ? v : 'system';
+    return v === 'dark' || v === 'system' ? v : 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 let choice = read();

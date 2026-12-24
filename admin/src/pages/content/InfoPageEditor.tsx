@@ -60,14 +60,14 @@ function Editor({ page }: { page: Block }) {
         <form id="info-page" noValidate onSubmit={(e) => void submit(e)} className="min-w-0">
           <Section title="Words">
             <div className="space-y-4">
-              <TextField control={control} name="title" label="Title" maxLength={160} />
-              <TextField control={control} name="subtitle" label="Short introduction" rows={2} maxLength={300} />
+              <TextField control={control} name="title" label="Title" placeholder="For example: Shipping and delivery" maxLength={160} />
+              <TextField control={control} name="subtitle" label="Short introduction" placeholder="One line that says what this page is about" rows={2} maxLength={300} />
               <TextField
-                control={control} name="body" label="Page text" rows={22} maxLength={30_000}
+                control={control} name="body" label="Page text" placeholder="Write the page here" rows={22} maxLength={30_000}
                 hint={<>Leave an empty line between paragraphs. Start a line with ## for a heading or - for a list. Write **bold** for bold, and [words](/shop) for a link.{saved.slug === 'faq' && ' On this page, each ## heading becomes a question that opens to show its answer.'}</>}
               />
               <div>
-                <CheckField control={control} name="isDraft" label="Still needs my review" hint="A reminder for you, also counted on the dashboard. It does not hide the page." />
+                <CheckField control={control} name="isDraft" label="Still needs my review" hint="A reminder for you, shown in the list of pages. It does not hide the page." />
                 <CheckField control={control} name="active" label="Show in the store" hint="When this is off, customers cannot open the page." />
               </div>
             </div>
@@ -75,7 +75,7 @@ function Editor({ page }: { page: Block }) {
         </form>
         <Section title="Preview" className="min-w-0" note="Updates as you type. The store uses larger type.">
           <div className="border border-line bg-surface p-5">
-            <p className="font-display text-3xl font-semibold break-words">{title}</p>
+            <p className="font-display text-3xl break-words">{title}</p>
             {subtitle && <p className="mt-1 mb-5 break-words text-muted">{subtitle}</p>}
             {body.trim() ? <Markdown text={body} /> : <p className="text-muted">The page has no text yet.</p>}
           </div>

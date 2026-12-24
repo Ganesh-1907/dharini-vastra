@@ -31,7 +31,7 @@ function PictureFields({ control, onBusy }: { control: Control<BlockForm, unknow
   const { field: focus, fieldState } = useController({ control, name: 'focusX' });
   return (
     <div className="space-y-4">
-      <ImageUpload label="Picture" hint="JPG, PNG, WebP or AVIF, up to 12 MB. The preview shows how a phone crops it." value={image.value} onChange={image.onChange} focusX={focus.value} onBusy={onBusy} />
+      <ImageUpload label="Picture" hint="JPG, PNG, WebP or AVIF, up to 10 MB. The preview shows how a phone crops it." value={image.value} onChange={image.onChange} focusX={focus.value} onBusy={onBusy} />
       {image.value && (
         <>
           <Field label="Focus point" hint="Slide until the face or border stays in the preview. This matters for wide pictures." error={fieldState.error?.message}>
@@ -69,8 +69,8 @@ export function BlockDialog({ type, one, block, links, onClose, onSaved }: { typ
       wide title={block ? `Edit ${one}` : `Add a ${one}`} submit={uploading ? 'Waiting for the upload' : `Save ${one}`} disabled={uploading}
       onClose={onClose} onSubmit={() => { if (!uploading) void submit(); }} busy={save.isPending} message={form.formState.errors.root?.server?.message}
     >
-      <TextField control={control} name="title" label="Title" maxLength={160} />
-      <TextField control={control} name="subtitle" label="Text" rows={3} maxLength={300} />
+      <TextField control={control} name="title" label="Title" placeholder="A short heading" maxLength={160} />
+      <TextField control={control} name="subtitle" label="Text" placeholder="One or two short sentences" rows={3} maxLength={300} />
       <PictureFields control={control} onBusy={setUploading} />
       {links && (
         <div className="grid gap-4 sm:grid-cols-2">

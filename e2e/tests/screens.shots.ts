@@ -58,15 +58,16 @@ for (const size of sizes) {
 
     test(`admin screens ${label}`, async ({ browser, request }) => {
       test.setTimeout(180_000);
-      const order = await quickOrder(request, 'weekday-cotton');
+      const order = await quickOrder(request, 'loop-joined-pallu');
       const context = await browser.newContext({ viewport: size, colorScheme: theme, reducedMotion: 'reduce', locale: 'en-IN' });
+      await context.addInitScript((t) => localStorage.setItem('dv-admin-theme', t), theme);
       const page = await context.newPage();
       await shoot(page, 'admin', ADMIN, { login: adminPaths.login }, label);
       const login = await context.request.post(`${API}/api/v1/admin/auth/login`, { headers: { 'X-Client': 'web' }, data: OWNER });
       expect(login.ok()).toBe(true);
       await shoot(page, 'admin', ADMIN, {
         dashboard: adminPaths.dashboard, products: adminPaths.products, 'new-product': adminPaths.newProduct, inventory: adminPaths.inventory, orders: adminPaths.orders, order: adminPaths.order(order.id),
-        returns: adminPaths.returns, payments: adminPaths.payments, customers: adminPaths.customers, content: adminPaths.content, coupons: adminPaths.coupons, settings: adminPaths.settings,
+        returns: adminPaths.returns, payments: adminPaths.payments, customers: adminPaths.customers, content: adminPaths.content, home: '/home/trending', categories: '/groups/categories', coupons: adminPaths.coupons, settings: adminPaths.settings,
       }, label);
       await context.close();
     });

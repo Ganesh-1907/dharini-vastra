@@ -37,7 +37,7 @@ function PasswordForm() {
   const { errors, isSubmitting } = form.formState;
   return (
     <form noValidate onSubmit={(e) => void submit(e)} className="max-w-sm space-y-4">
-      <TextField control={form.control} name="current" label="Current password" type="password" autoComplete="current-password" maxLength={128} />
+      <TextField control={form.control} name="current" label="Current password" placeholder="Enter your current password" type="password" autoComplete="current-password" maxLength={128} />
       <PasswordField control={form.control} name="password" label="New password" />
       <ErrorBanner message={errors.root?.server?.message} />
       <Button type="submit" look="primary" busy={isSubmitting}>Change password</Button>

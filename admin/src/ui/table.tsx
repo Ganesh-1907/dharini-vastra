@@ -33,7 +33,7 @@ export function DataTable<T extends object>({ caption, rows, columns, idOf, sele
     <input type="checkbox" aria-label="Select all rows on this page" className="size-4.5" checked={all} ref={(el) => { if (el) el.indeterminate = some && !all; }} onChange={(e) => table.toggleAllPageRowsSelected(e.target.checked)} />
   );
   return (
-    <div className="md:overflow-x-auto">
+    <div className="panel px-4 md:overflow-x-auto">
       {selection && rows.length > 0 && <label className="flex min-h-11 items-center gap-2.5 md:hidden">{selectAll}<span>Select all on this page</span></label>}
       <table role="table" className="block w-full border-collapse md:table">
         <caption className="sr-only">{caption}</caption>
@@ -47,7 +47,7 @@ export function DataTable<T extends object>({ caption, rows, columns, idOf, sele
         </thead>
         <tbody role="rowgroup" className="block md:table-row-group">
           {table.getRowModel().rows.map((row) => (
-            <tr role="row" key={row.id} id={row.id} className={`relative block border-b border-line py-3 md:table-row md:py-0 md:hover:bg-surface ${row.getIsSelected() || row.id === highlight ? 'bg-sunken' : ''} ${selection ? 'pl-9 md:pl-0' : ''}`}>
+            <tr role="row" key={row.id} id={row.id} className={`relative block border-b border-line py-3 md:table-row md:py-0 last:border-b-0 md:hover:bg-bg ${row.getIsSelected() || row.id === highlight ? 'bg-sunken' : ''} ${selection ? 'pl-9 md:pl-0' : ''}`}>
               {selection && (
                 <td role="cell" className="absolute top-3 left-0 md:static md:w-9 md:py-2 md:pr-2">
                   <input type="checkbox" aria-label={`Select ${selection.nameOf(row.id)}`} className="size-4.5" checked={row.getIsSelected()} onChange={(e) => row.toggleSelected(e.target.checked)} />

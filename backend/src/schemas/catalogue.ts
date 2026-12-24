@@ -47,7 +47,7 @@ export const ProductInput = z.object({
   costPaise: z.number().int().min(0).default(0), workType: optionalText(120), washCare: optionalText(400),
   lengthCm: z.number().int().min(50).max(2000).nullable().default(null), blouseIncluded: z.boolean().default(false),
   blouseLengthCm: z.number().int().min(10).max(300).nullable().default(null), blouseNote: optionalText(200), videoUrl: mediaUrl.nullable().default(null),
-  status: z.enum(ProductStatus).default('DRAFT'), featured: z.boolean().default(false), newArrival: z.boolean().default(false),
+  status: z.enum(ProductStatus).default('DRAFT'), featured: z.boolean().default(false), newArrival: z.boolean().default(false), trending: z.boolean().default(false),
   metaTitle: optionalText(120), metaDescription: optionalText(300),
   images: z.array(z.object({ url: mediaUrl, alt: optionalText(200), colour: z.string().nullable().default(null) })).max(20).default([]),
   variants: z.array(VariantInput).min(1, 'Add at least one colour.').max(80),
@@ -60,12 +60,12 @@ export const AdminProduct = z.object({
   id: Id, slug: z.string(), name: z.string(), description: z.string(), categoryId: Id, fabricId: Id, occasionIds: z.array(Id),
   pricePaise: Paise, mrpPaise: Paise, costPaise: Paise, workType: z.string(), washCare: z.string(), lengthCm: z.number().nullable(),
   blouseIncluded: z.boolean(), blouseLengthCm: z.number().nullable(), blouseNote: z.string(), videoUrl: z.string().nullable(), status: z.enum(ProductStatus),
-  featured: z.boolean(), newArrival: z.boolean(), isSample: z.boolean(), metaTitle: z.string(), metaDescription: z.string(),
+  featured: z.boolean(), newArrival: z.boolean(), trending: z.boolean(), isSample: z.boolean(), metaTitle: z.string(), metaDescription: z.string(),
   images: z.array(z.object({ url: z.string(), alt: z.string(), colour: z.string().nullable() })), variants: z.array(AdminVariant),
 }).openapi('AdminProduct');
 export const AdminProductRow = z.object({
   id: Id, slug: z.string(), name: z.string(), image: z.string().nullable(), category: z.string(), fabric: z.string(), pricePaise: Paise, mrpPaise: Paise,
-  stock: z.number(), variantCount: z.number(), status: z.enum(ProductStatus), featured: z.boolean(), newArrival: z.boolean(), isSample: z.boolean(), updatedAt: When,
+  stock: z.number(), variantCount: z.number(), status: z.enum(ProductStatus), featured: z.boolean(), newArrival: z.boolean(), trending: z.boolean(), isSample: z.boolean(), updatedAt: When,
 }).openapi('AdminProductRow');
 export const InventoryRow = z.object({
   variantId: Id, productId: Id, name: z.string(), image: z.string().nullable(), sku: z.string(), colour: z.string(), size: z.string(), stitching,

@@ -1276,6 +1276,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/auth/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a password reset code */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        email: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CodeSent"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auth/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a new password with the code */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        email: string;
+                        code: string;
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminLoginResult"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/me": {
         parameters: {
             query?: never;
@@ -1795,6 +1899,8 @@ export interface paths {
                             hours: string;
                             instagram: string;
                             facebook: string;
+                            youtube: string;
+                            twitter: string;
                             promises: {
                                 title: string;
                                 text: string;
@@ -3232,7 +3338,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Sales and stock at a glance */
+        /** Products, orders and revenue at a glance */
         get: {
             parameters: {
                 query?: never;
@@ -3465,7 +3571,7 @@ export interface paths {
                     "application/json": {
                         ids: string[];
                         /** @enum {string} */
-                        action: "publish" | "unpublish" | "feature" | "unfeature" | "new" | "not-new" | "delete" | "price-percent";
+                        action: "publish" | "unpublish" | "feature" | "unfeature" | "new" | "not-new" | "trend" | "untrend" | "delete" | "price-percent";
                         percent?: number;
                     };
                 };
@@ -3705,6 +3811,90 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/home/{shelf}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Products in one home page section, in order */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    shelf: "new-arrivals" | "trending" | "collection";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminProductRow"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Choose and order the products in one home page section */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    shelf: "new-arrivals" | "trending" | "collection";
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ids: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminProductRow"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4353,6 +4543,7 @@ export interface paths {
                     maxPrice?: number;
                     inStock?: "true" | "false";
                     newArrival?: "true" | "false";
+                    trending?: "true" | "false";
                     sort?: "newest" | "price-low" | "price-high" | "featured";
                 };
                 header?: never;
@@ -4396,7 +4587,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Filter choices that have products */
+        /** Filter choices */
         get: {
             parameters: {
                 query?: never;
@@ -6085,6 +6276,8 @@ export interface components {
                 hours: string;
                 instagram: string;
                 facebook: string;
+                youtube: string;
+                twitter: string;
                 promises: {
                     title: string;
                     text: string;
@@ -6456,43 +6649,49 @@ export interface components {
                 salesPaise: number;
                 orders: number;
             };
+            week: {
+                salesPaise: number;
+                orders: number;
+            };
             month: {
                 salesPaise: number;
                 orders: number;
             };
-            statuses: {
-                /** @enum {string} */
-                status: "PLACED" | "CONFIRMED" | "PACKED" | "SHIPPED" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED" | "RETURN_REQUESTED" | "RETURNED" | "REFUNDED";
-                count: number;
-            }[];
-            pendingReturns: number;
-            pendingReviews: number;
-            stock: {
-                /** Format: uuid */
-                variantId: string;
-                name: string;
-                sku: string;
-                colour: string;
-                stock: number;
-            }[];
-            lowCount: number;
-            outCount: number;
-            recent: components["schemas"]["AdminOrderRow"][];
-            daily: {
-                date: string;
+            allTime: {
                 salesPaise: number;
                 orders: number;
-            }[];
+            };
+            products: {
+                total: number;
+                published: number;
+                samples: number;
+                byCategory: {
+                    name: string;
+                    count: number;
+                }[];
+            };
+            recent: components["schemas"]["AdminOrderRow"][];
+            trend: {
+                day: {
+                    salesPaise: number;
+                    orders: number;
+                    date: string;
+                }[];
+                week: {
+                    salesPaise: number;
+                    orders: number;
+                    date: string;
+                }[];
+                month: {
+                    salesPaise: number;
+                    orders: number;
+                    date: string;
+                }[];
+            };
             fabrics: {
                 name: string;
                 salesPaise: number;
             }[];
-            setup: {
-                storeConfirmed: boolean;
-                taxConfirmed: boolean;
-                draftPages: number;
-                sampleProducts: number;
-            };
         };
         AdminProductPage: {
             items: components["schemas"]["AdminProductRow"][];
@@ -6517,6 +6716,7 @@ export interface components {
             status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
             featured: boolean;
             newArrival: boolean;
+            trending: boolean;
             isSample: boolean;
             /** Format: date-time */
             updatedAt: string;
@@ -6554,6 +6754,7 @@ export interface components {
             status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
             featured: boolean;
             newArrival: boolean;
+            trending: boolean;
             isSample: boolean;
             metaTitle: string;
             metaDescription: string;
@@ -6616,6 +6817,8 @@ export interface components {
             featured: boolean;
             /** @default false */
             newArrival: boolean;
+            /** @default false */
+            trending: boolean;
             /** @default  */
             metaTitle: string;
             /** @default  */
@@ -6734,6 +6937,8 @@ export interface components {
                 hours: string;
                 instagram: string;
                 facebook: string;
+                youtube: string;
+                twitter: string;
                 promises: {
                     title: string;
                     text: string;
@@ -6757,7 +6962,10 @@ export interface components {
             lookbook: components["schemas"]["ContentBlock"][];
             story: components["schemas"]["ContentBlock"][];
             newArrivals: components["schemas"]["ProductCard"][];
+            trending: components["schemas"]["ProductCard"][];
+            collection: components["schemas"]["ProductCard"][];
             bestSellers: components["schemas"]["ProductCard"][];
+            reviews: components["schemas"]["PublicReview"][];
         };
         ContentBlock: {
             /** Format: uuid */
@@ -6773,6 +6981,16 @@ export interface components {
             focusX: number;
             linkLabel: string;
             linkHref: string;
+        };
+        PublicReview: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            rating: number;
+            title: string;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
         };
         InfoPage: {
             slug: string;
@@ -6791,10 +7009,6 @@ export interface components {
             categories: components["schemas"]["Group"][];
             fabrics: components["schemas"]["Group"][];
             occasions: components["schemas"]["Group"][];
-            colours: {
-                name: string;
-                hex: string;
-            }[];
             minPaise: number;
             maxPaise: number;
         };
@@ -6850,16 +7064,6 @@ export interface components {
             stitching: "NOT_APPLICABLE" | "UNSTITCHED" | "STITCHED";
             stock: number;
             lowStock: boolean;
-        };
-        PublicReview: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            rating: number;
-            title: string;
-            body: string;
-            /** Format: date-time */
-            createdAt: string;
         };
         Delivery: {
             serviceable: boolean;

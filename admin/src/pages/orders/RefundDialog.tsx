@@ -35,9 +35,9 @@ export function RefundDialog({ payment, onClose }: { payment: PaymentRow; onClos
   return (
     <FormDialog title={`Refund ${payment.orderNumber ?? 'payment'}`} submit={amount ? `Refund ${rupees(amount)}` : 'Refund'} danger onClose={onClose} onSubmit={submit} busy={refund.isPending} error={refund.error}>
       <p>{payment.customer} paid {rupees(payment.amountPaise)}. {payment.refundedPaise > 0 && `${rupees(payment.refundedPaise)} has already been refunded. `}{cash ? 'Send the money by UPI or bank transfer first, then record it here.' : 'The money goes back to the card, bank or UPI account they paid from. This cannot be undone.'}</p>
-      <Field label="Amount" error={errors.amountPaise} hint={`Up to ${rupees(left)}. Enter less for a part refund.`}>{(a) => <NumberBox {...a} {...MONEY} value={amount} onChange={setAmount} />}</Field>
-      <Field label="Reason" error={errors.reason}>{(a) => <input {...a} className="control" maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />}</Field>
-      <Field label={cash ? 'UPI or bank transfer reference' : 'Reference (optional)'} error={errors.reference}>{(a) => <input {...a} className="control" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />}</Field>
+      <Field label="Amount" error={errors.amountPaise} hint={`Up to ${rupees(left)}. Enter less for a part refund.`}>{(a) => <NumberBox {...a} {...MONEY} placeholder="500" value={amount} onChange={setAmount} />}</Field>
+      <Field label="Reason" error={errors.reason}>{(a) => <input {...a} className="control" maxLength={200} placeholder="For example: border was damaged" value={reason} onChange={(e) => setReason(e.target.value)} />}</Field>
+      <Field label={cash ? 'UPI or bank transfer reference' : 'Reference (optional)'} error={errors.reference}>{(a) => <input {...a} className="control" maxLength={100} placeholder="The number on the payment receipt" value={reference} onChange={(e) => setReference(e.target.value)} />}</Field>
     </FormDialog>
   );
 }

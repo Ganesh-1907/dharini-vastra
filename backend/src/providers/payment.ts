@@ -31,12 +31,13 @@ interface RazorpayEvent {
   };
 }
 /** Both gateways use Razorpay's signature scheme and webhook format, so test mode exercises the real path. */
-function signatureChecks(keySecret: string, webhookSecret: string) {
+export function signatureChecks(keySecret: string, webhookSecret: string) {
   return {
     verifyCheckout: (orderId: string, paymentId: string, signature: string) =>
       safeEqual(hmac(keySecret, `${orderId}|${paymentId}`), signature),
     parseWebhook(raw: Buffer, signature: string, eventId: string | undefined): PaymentWebhook | null {
-      if (!safeEqual(hmac(webhookSecret, raw), signature)) return null;
+      // Without a secret anyone could sign a message, so none is accepted.
+      if (!webhookSecret || !safeEqual(hmac(webhookSecret, raw), signature)) return null;
       const e = JSON.parse(raw.toString('utf8')) as RazorpayEvent;
       const pay = e.payload.payment?.entity;
       const refund = e.payload.refund?.entity;

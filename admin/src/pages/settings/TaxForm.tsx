@@ -43,10 +43,10 @@ export function TaxForm({ value }: { value: Settings['tax'] }) {
       <Notice>Confirm the rates, HSN code and GSTIN with your accountant before you take real orders. This panel cannot tell whether they are right for your store.</Notice>
       <Section title="Business details" note="Printed on every new invoice." className="mt-6">
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField control={control} name="legalName" label="Legal name" maxLength={160} hint="As on the GST certificate. The store name is used when this is empty." />
-          <TextField control={control} name="gstin" label="GSTIN" maxLength={15} hint="Leave empty if you are not registered." />
+          <TextField control={control} name="legalName" label="Legal name" placeholder="The name on your GST certificate" maxLength={160} hint="As on the GST certificate. The store name is used when this is empty." />
+          <TextField control={control} name="gstin" label="GSTIN" placeholder="15 letters and numbers" maxLength={15} hint="Leave empty if you are not registered." />
           <SelectField control={control} name="sellerState" label="State you sell from" empty="Choose a state" options={STATES.map((s) => ({ value: s, label: s }))} hint="Decides between CGST with SGST, and IGST." />
-          <TextField control={control} name="hsn" label="HSN code" maxLength={8} />
+          <TextField control={control} name="hsn" label="HSN code" placeholder="4 to 8 digits" maxLength={8} />
         </div>
       </Section>
       <Section title="GST rates" note="Prices in the store already include GST. The rate depends on what the customer pays for one piece after discounts. New rates apply to new orders only.">
@@ -55,18 +55,18 @@ export function TaxForm({ value }: { value: Settings['tax'] }) {
             <li key={f.id}>
               <fieldset className="flex flex-wrap items-start gap-3">
                 <legend className="sr-only">Rate {i + 1}</legend>
-                <MoneyField control={control} name={`bands.${i}.uptoPaise`} label="Pieces priced up to" className="flex-1 basis-40" />
-                <NumberField control={control} name={`bands.${i}.rateBps`} label="GST rate" scale={100} suffix="%" className="flex-1 basis-28" />
+                <MoneyField control={control} name={`bands.${i}.uptoPaise`} label="Pieces priced up to" placeholder="2,500" className="flex-1 basis-40" />
+                <NumberField control={control} name={`bands.${i}.rateBps`} label="GST rate" placeholder="5" scale={100} suffix="%" className="flex-1 basis-28" />
                 <Button look="quiet" icon="trash" className="md:mt-6" aria-label={`Remove rate ${i + 1}`} onClick={() => bands.remove(i)}>Remove</Button>
               </fieldset>
             </li>
           ))}
         </ol>
-        <NumberField control={control} name="restBps" label={bands.fields.length ? 'GST rate for all higher prices' : 'GST rate for every price'} scale={100} suffix="%" className="mt-4 max-w-64" />
+        <NumberField control={control} name="restBps" label={bands.fields.length ? 'GST rate for all higher prices' : 'GST rate for every price'} placeholder="5" scale={100} suffix="%" className="mt-4 max-w-64" />
         {bands.fields.length < MAX_BANDS && <Button icon="plus" className="mt-4" onClick={() => bands.append({ uptoPaise: null, rateBps: null })}>Add a rate for lower prices</Button>}
       </Section>
       <Section title="Check">
-        <CheckField control={control} name="confirmed" label="My accountant has confirmed these tax details" hint="Clears the reminder on the dashboard. Untick this if you change a rate and still need to ask." />
+        <CheckField control={control} name="confirmed" label="My accountant has confirmed these tax details" hint="A note for you and your team. Untick this if you change a rate and still need to ask." />
       </Section>
     </SettingsFrame>
   );

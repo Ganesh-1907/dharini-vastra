@@ -5,7 +5,7 @@ const url = new URL(process.env.TEST_DATABASE_URL ?? 'postgresql://missing/missi
 if (!url.pathname.endsWith('_test')) throw new Error('Tests may only use a database whose name ends in _test');
 url.pathname += `_${process.env.VITEST_POOL_ID ?? '1'}`;
 Object.assign(process.env, {
-  NODE_ENV: 'test', DATABASE_URL: url.href, PAYMENT_PROVIDER: 'mock', EMAIL_PROVIDER: 'console', SMS_PROVIDER: 'console', PUSH_PROVIDER: 'console', STORAGE_PROVIDER: 'local', WEB_DIST_DIR: '',
+  NODE_ENV: 'test', DATABASE_URL: url.href, PAYMENT_PROVIDER: 'mock', EMAIL_PROVIDER: 'console', SMS_PROVIDER: 'console', PUSH_PROVIDER: 'console', STORAGE_PROVIDER: 'local', WEB_DIST_DIR: '', ADMIN_EMAIL: 'store@example.com',
 });
 
 const { db } = await import('../src/db.js');

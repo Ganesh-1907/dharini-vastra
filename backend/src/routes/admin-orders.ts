@@ -13,7 +13,6 @@ import { cancelOrder, changeStatus } from '../services/orders.js';
 import { toCsv } from '../services/products.js';
 import { refundPayment } from '../services/refunds.js';
 import { decideReturn, receiveReturn, refundReturn, returnValue, sendReplacement } from '../services/returns.js';
-import { getSetting } from '../services/settings.js';
 import { cashDue, toAdminOrder } from '../services/views.js';
 
 export const adminOrders = Router();
@@ -219,44 +218,50 @@ route(adminOrders, { method: 'post', path: '/admin/reviews/:id', tag: 'Admin rev
 });
 
 // Dashboard
+const Sales = z.object({ salesPaise: Paise, orders: z.number() });
+/** One bar on a chart. `date` is the first day it covers, in India. */
+const Period = Sales.extend({ date: z.string() });
+const DAY = 86_400_000;
+
 route(adminOrders, {
-  method: 'get', path: '/admin/dashboard', tag: 'Dashboard', summary: 'Sales and stock at a glance', auth: 'staff',
+  method: 'get', path: '/admin/dashboard', tag: 'Dashboard', summary: 'Products, orders and revenue at a glance', auth: 'staff',
   response: z.object({
-    today: z.object({ salesPaise: Paise, orders: z.number() }), month: z.object({ salesPaise: Paise, orders: z.number() }), statuses: z.array(z.object({ status: z.enum(OrderStatus), count: z.number() })),
-    pendingReturns: z.number(), pendingReviews: z.number(), stock: z.array(z.object({ variantId: Id, name: z.string(), sku: z.string(), colour: z.string(), stock: z.number() })), lowCount: z.number(), outCount: z.number(),
-    recent: z.array(AdminOrderRow), daily: z.array(z.object({ date: z.string(), salesPaise: Paise, orders: z.number() })), fabrics: z.array(z.object({ name: z.string(), salesPaise: Paise })),
-    setup: z.object({ storeConfirmed: z.boolean(), taxConfirmed: z.boolean(), draftPages: z.number(), sampleProducts: z.number() }),
+    today: Sales, week: Sales, month: Sales, allTime: Sales, products: z.object({ total: z.number(), published: z.number(), samples: z.number(), byCategory: z.array(z.object({ name: z.string(), count: z.number() })) }),
+    recent: z.array(AdminOrderRow), trend: z.object({ day: z.array(Period), week: z.array(Period), month: z.array(Period) }), fabrics: z.array(z.object({ name: z.string(), salesPaise: Paise })),
   }).openapi('Dashboard'),
 }, async () => {
   const real = { ...COMPLETE, status: { not: 'CANCELLED' }, paymentMethod: { not: 'NONE' } } satisfies Prisma.OrderWhereInput;
   const today = startOfIndiaDay();
-  const since = new Date(today.getTime() - 29 * 86_400_000);
-  const monthStart = startOfIndiaMonth();
-  const from = since < monthStart ? since : monthStart;
-  const { lowStockThreshold } = await getSetting('inventory');
-  const [orders, statuses, pendingReturns, pendingReviews, variants, recent, items, store, tax, draftPages, sampleProducts] = await Promise.all([
-    db.order.findMany({ where: { ...real, placedAt: { gte: from } }, select: { placedAt: true, totalPaise: true, refunds: { where: { status: 'PROCESSED' }, select: { amountPaise: true } } } }),
-    db.order.groupBy({ by: ['status'], where: COMPLETE, _count: true }), db.returnRequest.count({ where: { status: { in: ['REQUESTED', 'APPROVED', 'RECEIVED'] } } }), db.review.count({ where: { status: 'PENDING' } }),
-    db.variant.findMany({ where: { active: true, product: { status: 'PUBLISHED' } }, include: { product: { select: { name: true } } }, orderBy: { stock: 'asc' } }),
+  const since = new Date(today.getTime() - 29 * DAY);
+  // Weeks start on Monday. India has no clock changes, so a day is always 24 hours.
+  const weekStart = new Date(today.getTime() - ((new Date(today.getTime() + DAY / 2).getUTCDay() + 6) % 7) * DAY);
+  const days = Array.from({ length: 30 }, (_, i) => new Date(since.getTime() + i * DAY));
+  const weeks = Array.from({ length: 12 }, (_, i) => new Date(weekStart.getTime() - (11 - i) * 7 * DAY));
+  const months = [startOfIndiaMonth()];
+  while (months.length < 12) months.unshift(startOfIndiaMonth(new Date(months[0]!.getTime() - DAY)));
+  const [orders, recent, items, sold, refunded, byCategory, published, samples] = await Promise.all([
+    db.order.findMany({ where: { ...real, placedAt: { gte: months[0]! } }, select: { placedAt: true, totalPaise: true, refunds: { where: { status: 'PROCESSED' }, select: { amountPaise: true } } } }),
     db.order.findMany({ where: COMPLETE, include: rowInclude, orderBy: { placedAt: 'desc' }, take: 8 }),
     db.orderItem.findMany({ where: { order: { ...real, placedAt: { gte: since } } }, select: { totalPaise: true, product: { select: { fabric: { select: { name: true } } } } } }),
-    getSetting('store'), getSetting('tax'), db.contentBlock.count({ where: { type: 'PAGE', isDraft: true } }), db.product.count({ where: { isSample: true, status: { not: 'ARCHIVED' } } }),
+    db.order.aggregate({ where: real, _sum: { totalPaise: true }, _count: true }), db.refund.aggregate({ where: { status: 'PROCESSED', order: real }, _sum: { amountPaise: true } }),
+    db.category.findMany({ select: { name: true, _count: { select: { products: { where: { status: { not: 'ARCHIVED' } } } } } }, orderBy: { sortOrder: 'asc' } }),
+    db.product.count({ where: { status: 'PUBLISHED' } }), db.product.count({ where: { isSample: true, status: { not: 'ARCHIVED' } } }),
   ]);
   const net = orders.map((o) => ({ at: o.placedAt!, paise: o.totalPaise - o.refunds.reduce((a, r) => a + r.amountPaise, 0) }));
   const total = (list: typeof net) => ({ salesPaise: list.reduce((a, o) => a + o.paise, 0), orders: list.length });
-  const low = variants.filter((v) => v.stock > 0 && v.stock <= (v.lowStockThreshold ?? lowStockThreshold));
-  const out = variants.filter((v) => v.stock === 0);
+  // Each period runs up to the start of the next one. The last runs up to now.
+  const trend = (starts: Date[]) => starts.map((start, i) => ({
+    date: start.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }),
+    ...total(net.filter((o) => o.at >= start && (!starts[i + 1] || o.at < starts[i + 1]!))),
+  }));
   const byFabric = new Map<string, number>();
   for (const i of items) { const n = i.product?.fabric.name ?? 'Other'; byFabric.set(n, (byFabric.get(n) ?? 0) + i.totalPaise); }
   return {
-    today: total(net.filter((o) => o.at >= today)), month: total(net.filter((o) => o.at >= monthStart)), statuses: statuses.map((s) => ({ status: s.status, count: s._count })), pendingReturns, pendingReviews,
-    stock: [...out, ...low].slice(0, 8).map((v) => ({ ...v, variantId: v.id, name: v.product.name })), lowCount: low.length, outCount: out.length, recent: recent.map(toRow),
-    daily: Array.from({ length: 30 }, (_, i) => {
-      const start = new Date(since.getTime() + i * 86_400_000);
-      const end = new Date(start.getTime() + 86_400_000);
-      return { date: start.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), ...total(net.filter((o) => o.at >= start && o.at < end)) };
-    }),
+    today: total(net.filter((o) => o.at >= today)), week: total(net.filter((o) => o.at >= weekStart)), month: total(net.filter((o) => o.at >= months[11]!)),
+    allTime: { salesPaise: (sold._sum.totalPaise ?? 0) - (refunded._sum.amountPaise ?? 0), orders: sold._count },
+    products: { total: byCategory.reduce((a, c) => a + c._count.products, 0), published, samples, byCategory: byCategory.map((c) => ({ name: c.name, count: c._count.products })) },
+    recent: recent.map(toRow),
+    trend: { day: trend(days), week: trend(weeks), month: trend(months) },
     fabrics: [...byFabric].map(([name, salesPaise]) => ({ name, salesPaise })).sort((a, b) => b.salesPaise - a.salesPaise).slice(0, 6),
-    setup: { storeConfirmed: store.detailsConfirmed, taxConfirmed: tax.confirmed, draftPages, sampleProducts },
   };
 });

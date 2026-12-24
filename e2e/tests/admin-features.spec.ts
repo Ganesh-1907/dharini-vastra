@@ -82,6 +82,16 @@ test('team: owner adds staff, who cannot see owner screens', async ({ browser })
   await expect(staff.getByRole('link', { name: 'Settings' })).toHaveCount(0);
   await staff.goto('/settings/store');
   await expect(staff.getByLabel('Store name')).toHaveCount(0);
+  const again = await (await browser.newContext({ baseURL: new URL(p.url()).origin })).newPage();
+  await again.goto('/');
+  await again.getByRole('button', { name: 'Forgot your password?' }).click();
+  await again.getByLabel('Email').fill(email);
+  await again.getByRole('button', { name: 'Send code' }).click();
+  await again.getByLabel('6-digit code').fill((await again.getByTestId('test-code').textContent())!);
+  await again.getByLabel('New password', { exact: true }).fill('FreshPass2026');
+  await again.getByRole('button', { name: 'Save password and log in' }).click();
+  await expect(again.getByRole('link', { name: 'Orders', exact: true })).toBeVisible();
+  await again.context().close();
   await staff.context().close();
   await p.goto('/audit');
   await expect(p.getByText(/Meena Staff|team/i).first()).toBeVisible();

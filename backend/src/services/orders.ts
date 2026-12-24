@@ -9,7 +9,7 @@ import { canMove, CUSTOMER_CANCELLABLE, STATUS_LABEL } from '../lib/order-status
 import { payments } from '../providers/payment.js';
 import { checkCoupon } from './coupons.js';
 import { cartOf, describeLines, quote } from './cart.js';
-import { alertLowStock, notifyBackInStock, notifyUser } from './notify.js';
+import { alertLowStock, alertNewOrder, notifyBackInStock, notifyUser } from './notify.js';
 import { refundPayment } from './refunds.js';
 import { getSetting } from './settings.js';
 
@@ -32,7 +32,8 @@ async function completeOrder(tx: Tx, order: Order & { items: OrderItem[] }) {
   return number;
 }
 function announcePlaced(order: Order & { items: OrderItem[] }, number: string) {
-  later(notifyUser(order.userId, `Order ${number} placed`, `Thank you. We have received your order for ${rupees(order.totalPaise)}.`, order.id));
+  later(notifyUser(order.userId, `Order ${number} placed`, `Thank you. We have received your order for ${rupees(order.totalPaise)}.`, order.id, true));
+  later(alertNewOrder(order.id));
   later(alertLowStock(stockOf(order.items).map((s) => s.variantId)));
 }
 

@@ -5,7 +5,8 @@ import { useController, useForm, useWatch, type Control } from 'react-hook-form'
 import { useNavigate } from 'react-router';
 import { api, call } from '@/api/client';
 import { useGroups } from '@/api/query';
-import type { GroupKind, Product } from '@/api/types';
+import type { Group, Product } from '@/api/types';
+import { useSession } from '@/auth/session-context';
 import { USER_URL } from '@/env';
 import { showServerErrors } from '@/lib/form-errors';
 import { PRODUCT_STATUS } from '@/lib/labels';
@@ -17,6 +18,7 @@ import { PageHeader, Section } from '@/ui/page';
 import { QueryView } from '@/ui/states';
 import { useToast } from '@/ui/toast';
 import { SAVED, UnsavedPrompt } from '@/ui/unsaved';
+import { GroupDialog, KINDS } from '../content/GroupDialog';
 import { ImagesField } from './ImagesField';
 import { BLANK, ProductSchema, toForm, toInput, type ProductForm } from './product-form';
 import { VariantsField } from './VariantsField';
@@ -24,10 +26,15 @@ import { VideoField } from './VideoField';
 
 type FormControl = Control<ProductForm, unknown, unknown>;
 
-function GroupSelect({ control, kind, name, label }: { control: FormControl; kind: GroupKind; name: 'categoryId' | 'fabricId'; label: string }) {
+function GroupSelect({ control, kind, name, label, onAdd }: { control: FormControl; kind: 'categories' | 'fabrics'; name: 'categoryId' | 'fabricId'; label: string; onAdd: (() => void) | undefined }) {
   const groups = useGroups(kind);
   const options = (groups.data ?? []).map((g) => ({ value: g.id, label: g.active ? g.name : `${g.name} (hidden)` }));
-  return <SelectField control={control} name={name} label={label} options={options} empty={groups.isPending ? 'Loading…' : 'Choose one'} hint={groups.isError ? 'The list could not be loaded. Refresh the page to try again.' : undefined} />;
+  return (
+    <div>
+      <SelectField control={control} name={name} label={label} options={options} empty={groups.isPending ? 'Loading…' : 'Choose one'} hint={groups.isError ? 'The list could not be loaded. Refresh the page to try again.' : undefined} />
+      {onAdd && <Button look="quiet" icon="plus" className="mt-1 -ml-2 px-2" onClick={onAdd}>Add a new {KINDS[kind].one}</Button>}
+    </div>
+  );
 }
 
 function Occasions({ control }: { control: FormControl }) {
@@ -64,6 +71,16 @@ export function ProductEditor({ product }: { product?: Product }) {
   const navigate = useNavigate();
   const queries = useQueryClient();
   const toast = useToast();
+  const { isOwner } = useSession();
+  const [adding, setAdding] = useState<'categories' | 'fabrics' | null>(null);
+  const groups = { categories: useGroups('categories').data, fabrics: useGroups('fabrics').data };
+  const addTo = (kind: 'categories' | 'fabrics') => (isOwner && groups[kind] ? () => setAdding(kind) : undefined);
+  // The new entry is chosen for this product straight away.
+  const added = (kind: 'categories' | 'fabrics', list: Group[]) => {
+    const fresh = list.find((g) => !groups[kind]?.some((old) => old.id === g.id));
+    queries.setQueryData(['groups', kind], list);
+    if (fresh) form.setValue(kind === 'categories' ? 'categoryId' : 'fabricId', fresh.id, { shouldDirty: true, shouldValidate: true });
+  };
   const uploading = (busy: boolean) => setUploads((n) => n + (busy ? 1 : -1));
 
   const submit = form.handleSubmit(async (values) => {
@@ -102,10 +119,10 @@ export function ProductEditor({ product }: { product?: Product }) {
           <Section title="Details">
             <div className="space-y-4">
               <TextField control={control} name="name" label="Name" maxLength={140} placeholder="For example: Kanchipuram silk with temple border" />
-              <TextField control={control} name="description" label="Description" rows={6} maxLength={6000} />
+              <TextField control={control} name="description" label="Description" placeholder="The colours, the weave, the border and when to wear it" rows={6} maxLength={6000} />
               <div className="grid gap-4 sm:grid-cols-2">
-                <GroupSelect control={control} kind="categories" name="categoryId" label="Category" />
-                <GroupSelect control={control} kind="fabrics" name="fabricId" label="Fabric or weave" />
+                <GroupSelect control={control} kind="categories" name="categoryId" label="Category" onAdd={addTo('categories')} />
+                <GroupSelect control={control} kind="fabrics" name="fabricId" label="Fabric or weave" onAdd={addTo('fabrics')} />
               </div>
               <Occasions control={control} />
             </div>
@@ -120,22 +137,22 @@ export function ProductEditor({ product }: { product?: Product }) {
           <Section title="Cloth and care">
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField control={control} name="workType" label="Work type" maxLength={120} placeholder="For example: zari border, butta" />
-              <NumberField control={control} name="lengthCm" label="Length" suffix="cm" hint="A saree is usually 550 cm." />
-              <TextField control={control} name="washCare" label="Wash care" rows={2} maxLength={400} className="sm:col-span-2" />
+              <NumberField control={control} name="lengthCm" label="Length" placeholder="550" suffix="cm" hint="A saree is usually 550 cm." />
+              <TextField control={control} name="washCare" label="Wash care" placeholder="For example: dry clean only" rows={2} maxLength={400} className="sm:col-span-2" />
             </div>
             <CheckField control={control} name="blouseIncluded" label="Comes with a blouse piece" />
             {blouse && (
               <div className="grid gap-4 sm:grid-cols-2">
-                <NumberField control={control} name="blouseLengthCm" label="Blouse piece length" suffix="cm" />
+                <NumberField control={control} name="blouseLengthCm" label="Blouse piece length" placeholder="80" suffix="cm" />
                 <TextField control={control} name="blouseNote" label="Blouse note" maxLength={200} placeholder="For example: unstitched, contrast colour" />
               </div>
             )}
           </Section>
           <Section title="Search engines" note="Optional. The name and description are used when these are empty.">
             <div className="space-y-4">
-              <TextField control={control} name="slug" label="Web address" maxLength={100} hint={saved ? 'Changing this breaks links people have already shared.' : 'Leave empty to make one from the name.'} />
-              <TextField control={control} name="metaTitle" label="Page title" maxLength={120} />
-              <TextField control={control} name="metaDescription" label="Page description" rows={2} maxLength={300} />
+              <TextField control={control} name="slug" label="Web address" placeholder="For example: red-kanchipuram-silk" maxLength={100} hint={saved ? 'Changing this breaks links people have already shared.' : 'Leave empty to make one from the name.'} />
+              <TextField control={control} name="metaTitle" label="Page title" placeholder="The title shown in search results" maxLength={120} />
+              <TextField control={control} name="metaDescription" label="Page description" placeholder="One or two lines shown in search results" rows={2} maxLength={300} />
             </div>
           </Section>
         </div>
@@ -143,26 +160,29 @@ export function ProductEditor({ product }: { product?: Product }) {
           <div className="xl:sticky xl:top-6">
             <Section title="Price">
               <div className="grid grid-cols-2 gap-4 xl:grid-cols-1">
-                <MoneyField control={control} name="pricePaise" label="Selling price" hint="Includes tax." />
-                <MoneyField control={control} name="mrpPaise" label="MRP" />
-                <MoneyField control={control} name="costPaise" label="Your cost" hint="Only seen here." />
+                <MoneyField control={control} name="pricePaise" label="Selling price" placeholder="6,500" hint="Includes tax." />
+                <MoneyField control={control} name="mrpPaise" label="MRP" placeholder="7,200" />
+                <MoneyField control={control} name="costPaise" label="Your cost" placeholder="4,000" hint="Only seen here." />
               </div>
               <div className="mt-3"><Discount control={control} /></div>
             </Section>
             <Section title="In the store">
               <SelectField control={control} name="status" label="Status" options={optionsOf(PRODUCT_STATUS).filter((o) => o.value !== 'ARCHIVED' || saved?.status === 'ARCHIVED')} hint="Drafts are hidden from customers." />
-              <div className="mt-2">
-                <CheckField control={control} name="featured" label="Featured" />
-                <CheckField control={control} name="newArrival" label="New arrival" />
-              </div>
+              <fieldset className="mt-4">
+                <legend className="font-semibold">Show on the home page in</legend>
+                <CheckField control={control} name="newArrival" label="New arrivals" />
+                <CheckField control={control} name="trending" label="Trending" />
+                <CheckField control={control} name="featured" label="More from the collection" />
+              </fieldset>
             </Section>
           </div>
         </div>
       </form>
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-bg px-4 py-3 md:mx-0 md:px-0">
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-bg px-4 py-3 md:mx-0 md:px-0">
         <div className="grow"><ErrorBanner message={errors.root?.server?.message} /></div>
         {saveButton}
       </div>
+      {adding && <GroupDialog kind={adding} group={null} nextOrder={Math.min(999, Math.max(-1, ...(groups[adding] ?? []).map((g) => g.sortOrder)) + 1)} onClose={() => setAdding(null)} onSaved={(list) => added(adding, list)} />}
     </>
   );
 }

@@ -18,6 +18,12 @@ const consoleSms: SmsProvider = {
   },
 };
 
+/** For a store without an SMS service. Codes go by email only, and order updates skip SMS. */
+const noSms: SmsProvider = {
+  sendOtp: () => Promise.reject(new Error('SMS is off')),
+  sendMessage: () => Promise.resolve(),
+};
+
 async function msg91(templateId: string, phone: string, variables: Record<string, string>) {
   const r = await fetch('https://control.msg91.com/api/v5/flow', {
     method: 'POST',
@@ -32,4 +38,4 @@ const msg91Sms: SmsProvider = {
   sendOtp: (phone, code) => msg91(env.MSG91_OTP_TEMPLATE_ID, phone, { otp: code }),
   sendMessage: (phone, message) => msg91(env.MSG91_MESSAGE_TEMPLATE_ID, phone, { message }),
 };
-export const sms: SmsProvider = env.SMS_PROVIDER === 'msg91' ? msg91Sms : consoleSms;
+export const sms: SmsProvider = { msg91: msg91Sms, off: noSms, console: consoleSms }[env.SMS_PROVIDER];

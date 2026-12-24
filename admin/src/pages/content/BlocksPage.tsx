@@ -21,7 +21,7 @@ const KINDS = {
   hero: { type: 'HERO', title: 'Hero slides', one: 'slide', note: 'The large pictures at the top of the home page, in this order.', empty: 'Until you add one, the store shows its built-in opening picture.', links: true },
   banner: { type: 'BANNER', title: 'Banners', one: 'banner', note: 'Full-width pictures further down the home page.', empty: 'The home page leaves this part out until you add one.', links: true },
   lookbook: { type: 'LOOKBOOK', title: 'Lookbook', one: 'look', note: 'Pictures with a few words on drape, craft and styling.', empty: 'The home page leaves this part out until you add one.', links: true },
-  story: { type: 'STORY', title: 'Story of the weave', one: 'chapter', note: 'Short, accurate chapters about how sarees are made. The picture changes as people scroll.', empty: 'The home page leaves this part out until you add one.', links: false },
+  story: { type: 'STORY', title: 'Story of the weave', one: 'chapter', note: 'Short, accurate chapters about how sarees are made. Shown until customers leave reviews.', empty: 'The home page leaves this part out until you add one.', links: false },
 } satisfies Record<string, Kind>;
 type KindKey = keyof typeof KINDS;
 const isKind = (v: string): v is KindKey => Object.hasOwn(KINDS, v);
@@ -41,9 +41,9 @@ function BlockList({ kind, list, onEdit }: { kind: Kind; list: Block[]; onEdit: 
   return (
     <>
       <p role="status" className="sr-only">{said}</p>
-      <ol className="border-t border-line">
+      <ol className="panel divide-y divide-line px-4">
         {list.map((b, i) => (
-          <li key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-3">
+          <li key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
             <Picture src={b.image} focusX={b.focusX} className="aspect-[4/5] w-16 shrink-0 rounded" />
             <div className="min-w-0 flex-1 basis-52">
               <p className="flex flex-wrap items-center gap-2"><strong className="break-words">{b.title}</strong>{!b.active && <Badge label="Hidden" />}</p>

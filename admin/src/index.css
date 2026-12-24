@@ -1,25 +1,26 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/mulish/wght.css';
-@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/playfair-display/latin-500.css';
+@import '@fontsource/playfair-display/latin-ext-500.css';
 
 :root {
-  --bg: #fdf6e9;
-  --surface: #fffcf5;
-  --sunken: #f7ecd9;
-  --primary: #72070f;
-  --primary-hover: #540409;
-  --on-primary: #fffcf5;
-  --gold: #c68a17;
-  --gold-soft: #f3d27c;
-  --text: #2b0e10;
-  --muted: #6f5453;
+  --bg: #fef7ec;
+  --surface: #fffcf6;
+  --sunken: #fae8e1;
+  --primary: #5c0d1c;
+  --primary-hover: #420612;
+  --on-primary: #fff8ec;
+  --gold: #c4923f;
+  --gold-soft: #ecc98a;
+  --text: #2f1013;
+  --muted: #6d5150;
   /* Text links and active items. Maroon reads well on ivory; dark needs a lighter rose. */
-  --link: #72070f;
-  --line: #e6d8c3;
+  --link: #6d1022;
+  --line: #ecd5c3;
   /* Edges of inputs and buttons, 3:1 or better against the surface. */
   --edge: #8f7570;
-  --focus: #72070f;
-  --chart: #8e1b26;
+  --focus: #6d1022;
+  --chart: #9b2a40;
   --danger: #9b1c1c;
   --danger-soft: #fbe3df;
   --danger-fill: #b3261e;
@@ -32,20 +33,20 @@
   --scrim: rgb(43 14 16 / 0.5);
 }
 [data-theme='dark'] {
-  --bg: #17090c;
-  --surface: #241015;
-  --sunken: #1d0c10;
-  --primary: #a3202c;
-  --primary-hover: #bc2f3b;
-  --on-primary: #f8eedc;
-  --gold: #e2ae45;
-  --gold-soft: #f6dc95;
-  --text: #f8eedc;
-  --muted: #c4aba0;
+  --bg: #19090c;
+  --surface: #291115;
+  --sunken: #381a20;
+  --primary: #98203a;
+  --primary-hover: #b02c48;
+  --on-primary: #fff8ec;
+  --gold: #d3a25a;
+  --gold-soft: #ecc98a;
+  --text: #f8ece0;
+  --muted: #c9ada6;
   --link: #f2b0a9;
-  --line: #45262b;
+  --line: #4a252b;
   --edge: #947670;
-  --focus: #e2ae45;
+  --focus: #ecc98a;
   --chart: #dc6b73;
   --danger: #f5aba3;
   --danger-soft: #451418;
@@ -57,6 +58,21 @@
   --info: #b3c8f0;
   --info-soft: #1b2740;
   --scrim: rgb(0 0 0 / 0.65);
+}
+
+/* The burgundy menu keeps its own colours in both themes, like the store header. */
+.deep {
+  --surface: #46070f;
+  --sunken: rgb(255 245 230 / 0.1);
+  --text: #fff5e6;
+  --muted: #dcbfae;
+  --link: #ecc98a;
+  --line: rgb(236 201 138 / 0.28);
+  --edge: rgb(236 201 138 / 0.5);
+  --focus: #ecc98a;
+  --primary: #ecc98a;
+  --primary-hover: #f6dcae;
+  --on-primary: #46070f;
 }
 
 @theme inline {
@@ -88,7 +104,7 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --font-sans: 'Mulish Variable', system-ui, sans-serif;
-  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-display: 'Playfair Display', Georgia, serif;
 }
 
 @layer base {
@@ -96,18 +112,16 @@
   body { @apply min-h-dvh bg-bg font-sans text-sm text-text antialiased; }
   button, summary, label, select, [type='checkbox'], [type='radio'] { cursor: pointer; }
   button:disabled, input:disabled, select:disabled { cursor: not-allowed; }
+  .font-display { font-weight: 500; font-variant-numeric: lining-nums; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   [type='checkbox'], [type='radio'], [type='range'] { accent-color: var(--primary); }
   dialog::backdrop { background: var(--scrim); }
   ::placeholder { color: var(--muted); opacity: 1; }
 }
 
-/* A zari border: one bold gold line and one fine one, as on the edge of a saree. */
-@utility zari-y {
-  border-inline-end: 4px double var(--gold);
-}
-@utility zari-x {
-  border-block-end: 4px double var(--gold);
+/* A quiet card for lists, tables and form sections. */
+@utility panel {
+  @apply rounded-lg border border-line bg-surface;
 }
 @utility control {
   @apply min-h-11 w-full rounded-md border border-edge bg-surface px-3 py-1.5 text-base text-text md:min-h-9 md:text-sm;

@@ -47,9 +47,11 @@ function Labelled({ id, label, error, hint, children }: FieldProps & { id: strin
 }
 const state = (id: string, p: FieldProps) => ({ id, 'aria-invalid': !!p.error, 'aria-describedby': p.error || p.hint ? `${id}-m` : undefined, className: `${field} ${p.error ? 'border-danger' : 'border-muted/60'}` });
 /** Works with react-hook-form: <Input label="Name" error={errors.name?.message} {...register('name')} /> */
-export function Input({ label, error, hint, ...p }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ label, error, hint, end, ...p }: FieldProps & InputHTMLAttributes<HTMLInputElement> & { /** A button inside the right edge. */ end?: ReactNode }) {
   const id = useId();
-  return <Labelled {...{ id, label, error, hint }}><input {...p} {...state(id, { label, error, hint })} /></Labelled>;
+  const look = state(id, { label, error, hint });
+  if (!end) return <Labelled {...{ id, label, error, hint }}><input {...p} {...look} /></Labelled>;
+  return <Labelled {...{ id, label, error, hint }}><div className="relative"><input {...p} {...look} className={`${look.className} pr-13`} />{end}</div></Labelled>;
 }
 export function Select({ label, error, hint, children, ...p }: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
   const id = useId();
@@ -92,6 +94,10 @@ export const Skeleton = ({ className = '' }: { className?: string }) => <div ari
 
 const icons = {
   close: 'M6 6l12 12M18 6L6 18', search: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16.2 16.2L21 21', bag: 'M5 8h14l1 13H4L5 8zM8.5 8V7a3.5 3.5 0 0 1 7 0v1',
+  mail: 'M3 6h18v13H3zM3.5 6.5l8.5 7l8.5-7', phone: 'M6 3.5h3.5l1.5 5l-2.200 1.600a12 12 0 0 0 5.100 5.100l1.600-2.200l5 1.5v3.5a2 2 0 0 1-2.200 2A17 17 0 0 1 4 5.700A2 2 0 0 1 6 3.5z', pin: 'M12 21s-7-6.5-7-11.5a7 7 0 0 1 14 0c0 5-7 11.5-7 11.5zM12 7a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z',
+  instagram: 'M8 3.5h8A4.5 4.5 0 0 1 20.5 8v8a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 16V8A4.5 4.5 0 0 1 8 3.5zM12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM17 7h.01', facebook: 'M14 21v-8h3l.5-3.5H14V7.5c0-1 .5-2 2-2h1.5V2.600S16.200 2.400 15 2.400c-2.700 0-4.5 1.600-4.5 4.5v2.600h-3V13h3v8z',
+  youtube: 'M5.5 5.5h13a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3zM10 9l5 3l-5 3z', twitter: 'M4 4l11.5 16H20L8.5 4zM4.5 20l6.300-6.900M13.200 10.5L19.300 4',
+  eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z', eyeOff: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM4 4l16 16',
   heart: 'M12 20.5C5 15.5 3 12 3 8.7A4.7 4.7 0 0 1 12 6.6A4.7 4.7 0 0 1 21 8.7C21 12 19 15.5 12 20.5z', user: 'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM4 21c.6-4.2 3.6-6 8-6s7.4 1.8 8 6',
   home: 'M4 11l8-7l8 7v9h-5v-6H9v6H4z', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', arrow: 'M4 12h16M14 6l6 6l-6 6', up: 'M12 20V4M6 10l6-6l6 6', downArrow: 'M12 4v16M6 14l6 6l6-6', left: 'M15 5l-7 7l7 7', right: 'M9 5l7 7l-7 7', down: 'M5 9l7 7l7-7', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14',
   check: 'M5 12.5l4.5 4.5L19 7', share: 'M12 15V4M8 7.5L12 3.5l4 4M5 12v8h14v-8', bell: 'M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4', sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',

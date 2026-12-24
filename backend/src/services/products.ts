@@ -35,6 +35,8 @@ export async function saveProductIn(tx: Tx, input: Input, adminId: string, id?: 
   const data = {
     ...fields, slug: slug && slug !== before?.slug ? await uniqueSlug(tx, slug, id) : before?.slug ?? (await uniqueSlug(tx, input.name)),
     publishedAt: input.status === 'PUBLISHED' ? before?.publishedAt ?? new Date() : before?.publishedAt ?? null,
+    // Unmarking gives up the place, so a product marked again starts at the front.
+    ...(!input.featured && { featuredOrder: 0 }), ...(!input.newArrival && { newArrivalOrder: 0 }), ...(!input.trending && { trendingOrder: 0 }),
   };
   const occasions = occasionIds.map((o) => ({ id: o }));
   const product = before
@@ -82,7 +84,7 @@ export async function removeProducts(ids: string[]) {
   let archived = 0;
   for (const id of ids) {
     const sold = await db.orderItem.count({ where: { productId: id } });
-    if (sold) { await db.product.update({ where: { id }, data: { status: 'ARCHIVED', featured: false, newArrival: false } }); archived++; }
+    if (sold) { await db.product.update({ where: { id }, data: { status: 'ARCHIVED', featured: false, newArrival: false, trending: false } }); archived++; }
     else { await db.product.delete({ where: { id } }); deleted++; }
   }
   return { deleted, archived };
@@ -92,7 +94,7 @@ export async function duplicateProduct(id: string, adminId: string) {
   const p = await db.product.findUnique({ where: { id }, include: adminProductInclude });
   if (!p) throw notFound('This product');
   const input = ProductInput.parse({
-    ...toAdminProduct(p), name: `${p.name} copy`.slice(0, 140), slug: undefined, status: 'DRAFT', featured: false, newArrival: false,
+    ...toAdminProduct(p), name: `${p.name} copy`.slice(0, 140), slug: undefined, status: 'DRAFT', featured: false, newArrival: false, trending: false,
     variants: p.variants.map((v) => ({ ...v, id: undefined, sku: undefined, stock: 0 })),
   });
   return saveProduct(input, adminId);
@@ -113,7 +115,7 @@ export async function changeStock(variantId: string, change: { delta?: number; s
 }
 
 // CSV: one line per colour and size. Lines with the same handle are one product.
-const COLUMNS = ['handle', 'name', 'description', 'category', 'fabric', 'occasions', 'price', 'mrp', 'cost', 'work_type', 'wash_care', 'length_cm', 'blouse_included', 'blouse_length_cm', 'blouse_note', 'status', 'featured', 'new_arrival', 'sku', 'colour', 'colour_family', 'colour_hex', 'size', 'stitching', 'quantity', 'images'] as const;
+const COLUMNS = ['handle', 'name', 'description', 'category', 'fabric', 'occasions', 'price', 'mrp', 'cost', 'work_type', 'wash_care', 'length_cm', 'blouse_included', 'blouse_length_cm', 'blouse_note', 'status', 'featured', 'new_arrival', 'trending', 'sku', 'colour', 'colour_family', 'colour_hex', 'size', 'stitching', 'quantity', 'images'] as const;
 type CsvRow = Record<(typeof COLUMNS)[number], string>;
 /** Stops a spreadsheet from running text such as =HYPERLINK(...) as a formula. */
 export const safeCell = (v: unknown) => (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
@@ -125,7 +127,7 @@ export async function exportProducts() {
   return toCsv(COLUMNS, all.flatMap((p) => p.variants.filter((v) => v.active).map((v) => ({
     handle: p.slug, name: p.name, description: p.description, category: p.category.slug, fabric: p.fabric.slug, occasions: p.occasions.map((o) => o.slug).join('|'),
     price: p.pricePaise / 100, mrp: p.mrpPaise / 100, cost: p.costPaise / 100, work_type: p.workType, wash_care: p.washCare, length_cm: p.lengthCm ?? '', blouse_included: p.blouseIncluded ? 'yes' : 'no',
-    blouse_length_cm: p.blouseLengthCm ?? '', blouse_note: p.blouseNote, status: p.status.toLowerCase(), featured: p.featured ? 'yes' : 'no', new_arrival: p.newArrival ? 'yes' : 'no',
+    blouse_length_cm: p.blouseLengthCm ?? '', blouse_note: p.blouseNote, status: p.status.toLowerCase(), featured: p.featured ? 'yes' : 'no', new_arrival: p.newArrival ? 'yes' : 'no', trending: p.trending ? 'yes' : 'no',
     sku: v.sku, colour: v.colour, colour_family: v.colourFamily, colour_hex: v.colourHex, size: v.size, stitching: v.stitching.toLowerCase(), quantity: v.stock, images: p.images.map((i) => i.url).join('|'),
   }))));
 }
@@ -162,7 +164,7 @@ export async function importProducts(file: Buffer, adminId: string) {
       name: plain(r.name), description: plain(r.description), categoryId: category?.id, fabricId: fabric?.id, occasionIds: occ.flatMap((o) => (typeof o === 'string' ? [] : [o.id])),
       pricePaise: Math.round(num(r.price) * 100), mrpPaise: Math.round(num(r.mrp) * 100), costPaise: r.cost ? Math.round(num(r.cost) * 100) : 0, workType: plain(r.work_type), washCare: plain(r.wash_care),
       lengthCm: r.length_cm ? num(r.length_cm) : null, blouseIncluded: yes(r.blouse_included), blouseLengthCm: r.blouse_length_cm ? num(r.blouse_length_cm) : null, blouseNote: plain(r.blouse_note),
-      status: (r.status || 'draft').toUpperCase(), featured: yes(r.featured), newArrival: yes(r.new_arrival), images: (r.images ?? '').split('|').filter(Boolean).map((url) => ({ url })),
+      status: (r.status || 'draft').toUpperCase(), featured: yes(r.featured), newArrival: yes(r.new_arrival), trending: yes(r.trending), images: (r.images ?? '').split('|').filter(Boolean).map((url) => ({ url })),
       variants: lines.map(({ row: v }) => ({
         sku: v.sku || undefined, colour: plain(v.colour), colourFamily: COLOUR_FAMILIES.find((f) => f.toLowerCase() === (v.colour_family || v.colour).toLowerCase()) ?? 'Multicolour',
         colourHex: v.colour_hex || '#8A6A5C', size: v.size || 'Free size', stitching: (v.stitching || 'not_applicable').toUpperCase().replace(/\s/g, '_'), stock: num(v.quantity),

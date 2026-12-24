@@ -8,7 +8,7 @@ export function PageHeader({ title, back, children, note }: { title: string; bac
       <title>{`${title} | Dharini Vastra admin`}</title>
       <div className="min-w-0">
         {back && <Link to={back.to} className="mb-1 inline-flex min-h-11 items-center gap-1.5 text-muted hover:text-text md:min-h-8"><Icon name="left" size={16} />{back.label}</Link>}
-        <h1 tabIndex={-1} className="font-display text-3xl leading-tight font-semibold break-words outline-none md:text-4xl">{title}</h1>
+        <h1 tabIndex={-1} className="font-display text-3xl leading-tight break-words outline-none md:text-4xl">{title}</h1>
         {note && <div className="mt-1 text-muted">{note}</div>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
@@ -16,13 +16,13 @@ export function PageHeader({ title, back, children, note }: { title: string; bac
   );
 }
 
-/** A titled part of a page, set apart by a rule instead of a card. */
+/** A titled part of a page, on its own card. */
 export function Section({ title, note, actions, children, className = '' }: { title: string; note?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`border-t border-line pt-5 pb-8 ${className}`}>
+    <section className={`panel mb-5 p-4 md:p-6 ${className}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div>
-          <h2 className="text-base font-bold">{title}</h2>
+          <h2 className="font-display text-xl leading-tight">{title}</h2>
           {note && <div className="mt-0.5 max-w-prose text-muted">{note}</div>}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -33,7 +33,7 @@ export function Section({ title, note, actions, children, className = '' }: { ti
 }
 
 export function Notice({ children, tone = 'warn' }: { children: ReactNode; tone?: 'warn' | 'info' }) {
-  return <div className={`border-l-4 px-4 py-3 ${tone === 'warn' ? 'border-gold bg-warn-soft text-warn' : 'border-info bg-info-soft text-info'}`}>{children}</div>;
+  return <div className={`rounded-md border-l-4 px-4 py-3 ${tone === 'warn' ? 'border-gold bg-warn-soft text-warn' : 'border-info bg-info-soft text-info'}`}>{children}</div>;
 }
 
 export function Facts({ items }: { items: [label: string, value: ReactNode][] }) {

@@ -51,17 +51,17 @@ export function ShippingForm({ value }: { value: Settings['shipping'] }) {
     <SettingsFrame {...frame}>
       <Section title="Delivery everywhere" note="Used for every PIN code that is not in a zone below.">
         <div className="grid gap-4 sm:grid-cols-2">
-          <MoneyField control={control} name="defaultChargePaise" label="Delivery charge" />
-          <MoneyField control={control} name="freeAbovePaise" label="Free delivery from" hint="Order value after discounts, in every zone. Leave empty to always charge. Enter 0 to never charge." />
-          <NumberField control={control} name="minDays" label="Fastest delivery" suffix="days" />
-          <NumberField control={control} name="maxDays" label="Slowest delivery" suffix="days" />
+          <MoneyField control={control} name="defaultChargePaise" label="Delivery charge" placeholder="99" />
+          <MoneyField control={control} name="freeAbovePaise" label="Free delivery from" placeholder="2,999" hint="Order value after discounts, in every zone. Leave empty to always charge. Enter 0 to never charge." />
+          <NumberField control={control} name="minDays" label="Fastest delivery" placeholder="3" suffix="days" />
+          <NumberField control={control} name="maxDays" label="Slowest delivery" placeholder="7" suffix="days" />
         </div>
       </Section>
       <Section title="Cash on delivery">
         <CheckField control={control} name="codEnabled" label="Offer cash on delivery" hint="You can still switch it off for single zones." />
         <div className="mt-2 grid gap-4 sm:grid-cols-2">
-          <MoneyField control={control} name="codFeePaise" label="Extra fee" />
-          <MoneyField control={control} name="codMaxPaise" label="Largest order" hint="Bigger orders must be paid online." />
+          <MoneyField control={control} name="codFeePaise" label="Extra fee" placeholder="50" />
+          <MoneyField control={control} name="codMaxPaise" label="Largest order" placeholder="20,000" hint="Bigger orders must be paid online." />
         </div>
       </Section>
       <Section title="Zones" note="Places with their own charge and delivery time. A zone is a list of PIN code starts: 560 covers every PIN from 560000 to 560999. If two zones match, the longer start wins.">
@@ -71,12 +71,12 @@ export function ShippingForm({ value }: { value: Settings['shipping'] }) {
               <fieldset className="border-l-2 border-line pl-4">
                 <legend className="sr-only">Zone {i + 1}</legend>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <TextField control={control} name={`zones.${i}.name`} label="Zone name" maxLength={80} />
+                  <TextField control={control} name={`zones.${i}.name`} label="Zone name" placeholder="For example: Bengaluru" maxLength={80} />
                   <TextField control={control} name={`zones.${i}.prefixes`} label="PIN codes that start with" placeholder="For example: 560, 561" />
-                  <MoneyField control={control} name={`zones.${i}.chargePaise`} label="Delivery charge" />
+                  <MoneyField control={control} name={`zones.${i}.chargePaise`} label="Delivery charge" placeholder="99" />
                   <div className="grid grid-cols-2 gap-4">
-                    <NumberField control={control} name={`zones.${i}.minDays`} label="Fastest" suffix="days" />
-                    <NumberField control={control} name={`zones.${i}.maxDays`} label="Slowest" suffix="days" />
+                    <NumberField control={control} name={`zones.${i}.minDays`} label="Fastest" placeholder="2" suffix="days" />
+                    <NumberField control={control} name={`zones.${i}.maxDays`} label="Slowest" placeholder="4" suffix="days" />
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-x-4">

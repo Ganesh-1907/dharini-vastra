@@ -8,6 +8,13 @@ datasource db {
   provider = "postgresql"
 }
 
+/// Set on a customer account to let that person into the admin panel with the same login.
+enum UserRole {
+  CUSTOMER
+  ADMIN
+  SUPER_ADMIN
+}
+
 enum AdminRole {
   OWNER
   STAFF
@@ -125,6 +132,8 @@ model User {
   emailVerified Boolean        @default(false)
   phoneVerified Boolean        @default(false)
   blocked       Boolean        @default(false)
+  role          UserRole       @default(CUSTOMER)
+  admin         Admin?
   deletedAt     DateTime?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
@@ -147,6 +156,9 @@ model Admin {
   passwordHash  String
   role          AdminRole      @default(STAFF)
   active        Boolean        @default(true)
+  /// Filled for people whose access comes from their customer account. Name, role and password then live there.
+  userId        String?        @unique @db.Uuid
+  user          User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   refreshTokens RefreshToken[]
@@ -254,6 +266,11 @@ model Product {
   status        ProductStatus  @default(DRAFT)
   featured      Boolean        @default(false)
   newArrival    Boolean        @default(false)
+  trending      Boolean        @default(false)
+  /// Places on the home page sections. 0 means newly marked, which comes first.
+  featuredOrder   Int          @default(0)
+  newArrivalOrder Int          @default(0)
+  trendingOrder   Int          @default(0)
   isSample      Boolean        @default(false)
   metaTitle     String         @default("")
   metaDescription String       @default("")

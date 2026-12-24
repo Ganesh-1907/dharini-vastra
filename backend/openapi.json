@@ -706,6 +706,12 @@
               "facebook": {
                 "type": "string"
               },
+              "youtube": {
+                "type": "string"
+              },
+              "twitter": {
+                "type": "string"
+              },
               "promises": {
                 "type": "array",
                 "items": {
@@ -740,6 +746,8 @@
               "hours",
               "instagram",
               "facebook",
+              "youtube",
+              "twitter",
               "promises",
               "detailsConfirmed"
             ]
@@ -2296,6 +2304,21 @@
               "orders"
             ]
           },
+          "week": {
+            "type": "object",
+            "properties": {
+              "salesPaise": {
+                "type": "integer"
+              },
+              "orders": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "salesPaise",
+              "orders"
+            ]
+          },
           "month": {
             "type": "object",
             "properties": {
@@ -2311,78 +2334,58 @@
               "orders"
             ]
           },
-          "statuses": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "type": "string",
-                  "enum": [
-                    "PLACED",
-                    "CONFIRMED",
-                    "PACKED",
-                    "SHIPPED",
-                    "OUT_FOR_DELIVERY",
-                    "DELIVERED",
-                    "CANCELLED",
-                    "RETURN_REQUESTED",
-                    "RETURNED",
-                    "REFUNDED"
+          "allTime": {
+            "type": "object",
+            "properties": {
+              "salesPaise": {
+                "type": "integer"
+              },
+              "orders": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "salesPaise",
+              "orders"
+            ]
+          },
+          "products": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "number"
+              },
+              "published": {
+                "type": "number"
+              },
+              "samples": {
+                "type": "number"
+              },
+              "byCategory": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "count"
                   ]
-                },
-                "count": {
-                  "type": "number"
                 }
-              },
-              "required": [
-                "status",
-                "count"
-              ]
-            }
-          },
-          "pendingReturns": {
-            "type": "number"
-          },
-          "pendingReviews": {
-            "type": "number"
-          },
-          "stock": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "variantId": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "sku": {
-                  "type": "string"
-                },
-                "colour": {
-                  "type": "string"
-                },
-                "stock": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "variantId",
-                "name",
-                "sku",
-                "colour",
-                "stock"
-              ]
-            }
-          },
-          "lowCount": {
-            "type": "number"
-          },
-          "outCount": {
-            "type": "number"
+              }
+            },
+            "required": [
+              "total",
+              "published",
+              "samples",
+              "byCategory"
+            ]
           },
           "recent": {
             "type": "array",
@@ -2390,27 +2393,81 @@
               "$ref": "#/components/schemas/AdminOrderRow"
             }
           },
-          "daily": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "date": {
-                  "type": "string"
-                },
-                "salesPaise": {
-                  "type": "integer"
-                },
-                "orders": {
-                  "type": "number"
+          "trend": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "salesPaise": {
+                      "type": "integer"
+                    },
+                    "orders": {
+                      "type": "number"
+                    },
+                    "date": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "salesPaise",
+                    "orders",
+                    "date"
+                  ]
                 }
               },
-              "required": [
-                "date",
-                "salesPaise",
-                "orders"
-              ]
-            }
+              "week": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "salesPaise": {
+                      "type": "integer"
+                    },
+                    "orders": {
+                      "type": "number"
+                    },
+                    "date": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "salesPaise",
+                    "orders",
+                    "date"
+                  ]
+                }
+              },
+              "month": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "salesPaise": {
+                      "type": "integer"
+                    },
+                    "orders": {
+                      "type": "number"
+                    },
+                    "date": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "salesPaise",
+                    "orders",
+                    "date"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "day",
+              "week",
+              "month"
+            ]
           },
           "fabrics": {
             "type": "array",
@@ -2429,44 +2486,17 @@
                 "salesPaise"
               ]
             }
-          },
-          "setup": {
-            "type": "object",
-            "properties": {
-              "storeConfirmed": {
-                "type": "boolean"
-              },
-              "taxConfirmed": {
-                "type": "boolean"
-              },
-              "draftPages": {
-                "type": "number"
-              },
-              "sampleProducts": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "storeConfirmed",
-              "taxConfirmed",
-              "draftPages",
-              "sampleProducts"
-            ]
           }
         },
         "required": [
           "today",
+          "week",
           "month",
-          "statuses",
-          "pendingReturns",
-          "pendingReviews",
-          "stock",
-          "lowCount",
-          "outCount",
+          "allTime",
+          "products",
           "recent",
-          "daily",
-          "fabrics",
-          "setup"
+          "trend",
+          "fabrics"
         ]
       },
       "AdminProductPage": {
@@ -2550,6 +2580,9 @@
           "newArrival": {
             "type": "boolean"
           },
+          "trending": {
+            "type": "boolean"
+          },
           "isSample": {
             "type": "boolean"
           },
@@ -2572,6 +2605,7 @@
           "status",
           "featured",
           "newArrival",
+          "trending",
           "isSample",
           "updatedAt"
         ]
@@ -2694,6 +2728,9 @@
           "newArrival": {
             "type": "boolean"
           },
+          "trending": {
+            "type": "boolean"
+          },
           "isSample": {
             "type": "boolean"
           },
@@ -2756,6 +2793,7 @@
           "status",
           "featured",
           "newArrival",
+          "trending",
           "isSample",
           "metaTitle",
           "metaDescription",
@@ -2928,6 +2966,10 @@
             "default": false
           },
           "newArrival": {
+            "type": "boolean",
+            "default": false
+          },
+          "trending": {
             "type": "boolean",
             "default": false
           },
@@ -3389,6 +3431,12 @@
               "facebook": {
                 "type": "string"
               },
+              "youtube": {
+                "type": "string"
+              },
+              "twitter": {
+                "type": "string"
+              },
               "promises": {
                 "type": "array",
                 "items": {
@@ -3423,6 +3471,8 @@
               "hours",
               "instagram",
               "facebook",
+              "youtube",
+              "twitter",
               "promises",
               "detailsConfirmed"
             ]
@@ -3520,6 +3570,18 @@
               "$ref": "#/components/schemas/ProductCard"
             }
           },
+          "trending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductCard"
+            }
+          },
+          "collection": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductCard"
+            }
+          },
           "bestSellers": {
             "type": "array",
             "items": {
@@ -3539,6 +3601,8 @@
           "lookbook",
           "story",
           "newArrivals",
+          "trending",
+          "collection",
           "bestSellers",
           "reviews"
         ]
@@ -3715,24 +3779,6 @@
               "$ref": "#/components/schemas/Group"
             }
           },
-          "colours": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "hex": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "name",
-                "hex"
-              ]
-            }
-          },
           "minPaise": {
             "type": "number"
           },
@@ -3744,7 +3790,6 @@
           "categories",
           "fabrics",
           "occasions",
-          "colours",
           "minPaise",
           "maxPaise"
         ]
@@ -6044,6 +6089,115 @@
         }
       }
     },
+    "/admin/auth/forgot": {
+      "post": {
+        "tags": [
+          "Admin login"
+        ],
+        "summary": "Email a password reset code",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/auth/reset": {
+      "post": {
+        "tags": [
+          "Admin login"
+        ],
+        "summary": "Set a new password with the code",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "email",
+                  "code",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminLoginResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/me": {
       "get": {
         "tags": [
@@ -6711,6 +6865,12 @@
                       "facebook": {
                         "type": "string"
                       },
+                      "youtube": {
+                        "type": "string"
+                      },
+                      "twitter": {
+                        "type": "string"
+                      },
                       "promises": {
                         "type": "array",
                         "items": {
@@ -6745,6 +6905,8 @@
                       "hours",
                       "instagram",
                       "facebook",
+                      "youtube",
+                      "twitter",
                       "promises",
                       "detailsConfirmed"
                     ]
@@ -8816,7 +8978,7 @@
         "tags": [
           "Dashboard"
         ],
-        "summary": "Sales and stock at a glance",
+        "summary": "Products, orders and revenue at a glance",
         "security": [
           {
             "adminToken": []
@@ -9103,6 +9265,8 @@
                       "unfeature",
                       "new",
                       "not-new",
+                      "trend",
+                      "untrend",
                       "delete",
                       "price-percent"
                     ]
@@ -9389,6 +9553,133 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdminProduct"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/home/{shelf}": {
+      "get": {
+        "tags": [
+          "Admin products"
+        ],
+        "summary": "Products in one home page section, in order",
+        "security": [
+          {
+            "adminToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new-arrivals",
+                "trending",
+                "collection"
+              ]
+            },
+            "required": true,
+            "name": "shelf",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminProductRow"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin products"
+        ],
+        "summary": "Choose and order the products in one home page section",
+        "security": [
+          {
+            "adminToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new-arrivals",
+                "trending",
+                "collection"
+              ]
+            },
+            "required": true,
+            "name": "shelf",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 60
+                  }
+                },
+                "required": [
+                  "ids"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminProductRow"
+                  }
                 }
               }
             }
@@ -10293,6 +10584,18 @@
             "schema": {
               "type": "string",
               "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "trending",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
                 "newest",
                 "price-low",
                 "price-high",
@@ -10334,7 +10637,7 @@
         "tags": [
           "Catalogue"
         ],
-        "summary": "Filter choices that have products",
+        "summary": "Filter choices",
         "security": [],
         "responses": {
           "200": {

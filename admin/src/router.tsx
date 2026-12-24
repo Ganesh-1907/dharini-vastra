@@ -30,6 +30,8 @@ export const router = createBrowserRouter([
       { path: 'inventory', element: page(() => import('./pages/products/InventoryPage')) },
       { path: 'groups', element: <Navigate to="/groups/categories" replace /> },
       { path: 'groups/:kind', element: page(() => import('./pages/content/GroupsPage')) },
+      { path: 'home', element: <Navigate to="/home/new-arrivals" replace /> },
+      { path: 'home/:shelf', element: page(() => import('./pages/content/HomePage')) },
       { path: 'account', element: page(() => import('./pages/AccountPage')) },
       {
         element: <OwnerOnly />,

@@ -7,6 +7,8 @@ const url = z.url().transform((s) => s.replace(/\/$/, ''));
 const Env = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4100),
+  /** 127.0.0.1 keeps the API reachable only through Nginx. Empty listens everywhere. */
+  HOST: z.string().default(''),
   DATABASE_URL: z.string().min(1),
   API_URL: url.default('http://localhost:4100'),
   USER_URL: url.default('http://localhost:5180'),
@@ -27,19 +29,22 @@ const Env = z.object({
   EMAIL_FROM: z.string().default('Dharini Vastra <no-reply@example.com>'),
   SMTP_HOST: z.string().default(''),
   SMTP_PORT: z.coerce.number().default(587),
-  SMTP_USER: z.string().default(''),
-  SMTP_PASS: z.string().default(''),
-  SMS_PROVIDER: z.enum(['console', 'msg91']).default('console'),
+  SMTP_SECURE: z.enum(['true', 'false']).default('false').transform((s) => s === 'true'),
+  EMAIL_USER: z.string().default(''),
+  EMAIL_PASSWORD: z.string().default(''),
+  SMS_PROVIDER: z.enum(['console', 'off', 'msg91']).default('console'),
   MSG91_AUTH_KEY: z.string().default(''),
   MSG91_OTP_TEMPLATE_ID: z.string().default(''),
   MSG91_MESSAGE_TEMPLATE_ID: z.string().default(''),
-  STORAGE_PROVIDER: z.enum(['local', 's3']).default('local'),
-  S3_BUCKET: z.string().default(''),
-  S3_REGION: z.string().default('ap-south-1'),
-  S3_ENDPOINT: z.string().default(''),
-  S3_ACCESS_KEY_ID: z.string().default(''),
-  S3_SECRET_ACCESS_KEY: z.string().default(''),
-  S3_PUBLIC_URL: z.string().default('').transform((s) => s.replace(/\/$/, '')),
+  STORAGE_PROVIDER: z.enum(['local', 'r2']).default('local'),
+  /** Largest photo, in bytes. */
+  MAX_FILE_SIZE: z.coerce.number().int().min(1).default(10 * 1024 * 1024),
+  R2_ENDPOINT: z.string().default(''),
+  R2_ACCESS_KEY: z.string().default(''),
+  R2_SECRET_KEY: z.string().default(''),
+  R2_BUCKET: z.string().default(''),
+  R2_FOLDER: z.string().regex(/^[\w-]+$/, 'R2_FOLDER can have letters, numbers, - and _').default('dharini-vastra'),
+  R2_PUBLIC_URL: z.string().default('').transform((s) => s.replace(/\/$/, '')),
   PUSH_PROVIDER: z.enum(['console', 'fcm']).default('console'),
   FCM_PROJECT_ID: z.string().default(''),
   FCM_CLIENT_EMAIL: z.string().default(''),
@@ -59,9 +64,9 @@ export function productionProblems(e: Env): string[] {
   if (/change-me/.test(e.USER_JWT_SECRET + e.ADMIN_JWT_SECRET)) p.push('Generate real JWT secrets');
   if (e.USER_JWT_SECRET === e.ADMIN_JWT_SECRET) p.push('USER_JWT_SECRET and ADMIN_JWT_SECRET must differ');
   need(e.PAYMENT_PROVIDER === 'razorpay', ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET']);
-  need(e.EMAIL_PROVIDER === 'smtp', ['SMTP_HOST']);
+  need(e.EMAIL_PROVIDER === 'smtp', ['SMTP_HOST', 'EMAIL_USER', 'EMAIL_PASSWORD']);
   need(e.SMS_PROVIDER === 'msg91', ['MSG91_AUTH_KEY', 'MSG91_OTP_TEMPLATE_ID', 'MSG91_MESSAGE_TEMPLATE_ID']);
-  need(e.STORAGE_PROVIDER === 's3', ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_PUBLIC_URL']);
+  need(e.STORAGE_PROVIDER === 'r2', ['R2_ENDPOINT', 'R2_BUCKET', 'R2_ACCESS_KEY', 'R2_SECRET_KEY']);
   need(e.PUSH_PROVIDER === 'fcm', ['FCM_PROJECT_ID', 'FCM_CLIENT_EMAIL', 'FCM_PRIVATE_KEY']);
   return p;
 }

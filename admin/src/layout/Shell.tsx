@@ -11,8 +11,8 @@ import { ThemePicker } from './ThemePicker';
 function Wordmark() {
   return (
     <Link to="/" className="flex min-h-11 items-center gap-2.5">
-      <img src="/logo.webp" alt="" width={36} height={36} />
-      <span className="font-display text-xl leading-none font-semibold">Dharini Vastra</span>
+      <img src="/logo.webp" alt="" width={44} height={44} className="size-11 object-contain" />
+      <span className="font-display text-xl leading-tight text-gold-soft">Dharini Vastra<span className="block font-sans text-xs font-normal text-text">Store admin</span></span>
     </Link>
   );
 }
@@ -67,17 +67,17 @@ export function Shell() {
     main.current?.focus({ preventScroll: true });
   }, [pathname]);
   return (
-    <div className="md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]">
+    <div className="md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
       <a href="#main" className="absolute top-2 left-2 z-50 -translate-y-20 rounded bg-primary px-4 py-3 font-semibold text-on-primary focus:translate-y-0">Skip to content</a>
-      <aside className="zari-y sticky top-0 hidden h-dvh overflow-y-auto bg-surface md:block">
+      <aside className="deep sticky top-0 hidden h-dvh overflow-y-auto bg-surface text-text md:block">
         <div className="px-5 py-4"><Wordmark /></div>
         <Menu />
       </aside>
-      <header className="zari-x sticky top-0 z-20 flex items-center justify-between bg-surface px-3 py-1.5 md:hidden">
+      <header className="deep sticky top-0 z-20 flex items-center justify-between bg-surface text-text px-3 py-1.5 md:hidden">
         <Wordmark />
         <IconButton label="Open menu" icon="menu" onClick={() => drawer.current?.showModal()} />
       </header>
-      <dialog ref={drawer} aria-label="Menu" onClick={(e) => { if (e.target === e.currentTarget || (e.target as Element).closest('a')) e.currentTarget.close(); }} className="zari-y m-0 h-dvh max-h-none w-72 max-w-[85vw] overflow-y-auto border-0 bg-surface p-0 text-text md:hidden">
+      <dialog ref={drawer} aria-label="Menu" onClick={(e) => { if (e.target === e.currentTarget || (e.target as Element).closest('a')) e.currentTarget.close(); }} className="deep m-0 h-dvh max-h-none w-72 max-w-[85vw] overflow-y-auto border-0 bg-surface p-0 text-text md:hidden">
         <div className="flex items-center justify-between py-1.5 pr-1.5 pl-4"><Wordmark /><IconButton label="Close menu" icon="close" onClick={() => drawer.current?.close()} /></div>
         <Menu />
       </dialog>

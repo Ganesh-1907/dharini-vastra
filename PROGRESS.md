@@ -79,12 +79,13 @@
 - [ ] Android and iPhone builds made and tried on real phones
 
 ## T12 Testing and review
-- [x] Backend tests: auth, pricing, coupons, stock, payments, status rules (70 passed)
+- [x] Backend tests: auth, pricing, coupons, stock, payments, status rules (79 passed)
 - [x] Playwright: buying, tracking, returns, exchanges, account, wishlist, filters, stock alerts, invoices, and the main job of each admin area (24 passed)
 - [x] Type check, lint and build for all apps
 - [x] Screenshots at phone and desktop widths, both themes
 - [x] Lighthouse mobile, home page: performance 87 to 89, accessibility 100, SEO 100
-- [ ] Live Razorpay, email, SMS and push, once the owner has keys
+- [x] Real email, Cloudflare R2 and Razorpay test keys connected
+- [ ] A payment on Razorpay's own page, SMS and push
 - [x] Security check: all 62 admin addresses refuse visitors, rate limits, password hashing, unsafe HTML and SQL, committed keys, package audit (0 known issues)
 
 ## T13 Handover

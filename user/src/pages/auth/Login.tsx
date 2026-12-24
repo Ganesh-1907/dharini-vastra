@@ -36,7 +36,7 @@ export default function Login() {
           onVerify={async (code) => signIn(await call(client.POST('/auth/verify', { body: { identifier: pending.identifier, code } })))} />
       ) : (
         <form noValidate onSubmit={(e) => void submit(e)} className="grid gap-5">
-          <Input label="Email or mobile number" autoComplete="username" autoCapitalize="none" error={errors.identifier?.message} {...register('identifier')} />
+          <Input label="Email or mobile number" placeholder="you@example.com or 98765 43210" autoComplete="username" autoCapitalize="none" error={errors.identifier?.message} {...register('identifier')} />
           <PasswordInput label="Password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
           {problem && <p role="alert" className="font-semibold text-danger">{problem}</p>}
           <Button type="submit" busy={isSubmitting}>Log in</Button>

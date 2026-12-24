@@ -26,8 +26,8 @@ export default function Shop() {
   const number = (k: string) => { const n = Number(params.get(k)); return Number.isFinite(n) && n > 0 ? Math.min(n, 1e7) : undefined; };
   const text = (k: string) => params.get(k) || undefined;
   const query = {
-    q: q.slice(0, 100) || undefined, sort, category: text('category'), fabric: text('fabric'), occasion: text('occasion'), colour: text('colour'), minPrice: number('minPrice'), maxPrice: number('maxPrice'),
-    inStock: params.get('inStock') === 'true' ? 'true' as const : undefined, newArrival: params.get('newArrival') === 'true' ? 'true' as const : undefined,
+    q: q.slice(0, 100) || undefined, sort, category: text('category'), fabric: text('fabric'), occasion: text('occasion'), minPrice: number('minPrice'), maxPrice: number('maxPrice'),
+    inStock: params.get('inStock') === 'true' ? 'true' as const : undefined, newArrival: params.get('newArrival') === 'true' ? 'true' as const : undefined, trending: params.get('trending') === 'true' ? 'true' as const : undefined,
   };
   const facets = useQuery({ queryKey: ['filters'], queryFn: () => call(client.GET('/products/filters')), staleTime: 5 * 60_000 });
   // Pages stay in memory, so Back shows the same list at the same height and the scroll position fits.
@@ -53,7 +53,7 @@ export default function Shop() {
   const chips = chipsOf(params, facets.data);
   const one = (['category', 'fabric', 'occasion'] as const).flatMap((k) => listOf(params, k).map((slug) => ({ k, slug })));
   const group = one.length === 1 ? facets.data?.[({ category: 'categories', fabric: 'fabrics', occasion: 'occasions' } as const)[one[0]!.k]].find((g) => g.slug === one[0]!.slug) : undefined;
-  const title = q ? `Results for “${q}”` : group?.name ?? (query.newArrival && one.length === 0 ? 'New arrivals' : 'All sarees');
+  const title = q ? `Results for “${q}”` : group?.name ?? (query.newArrival && one.length === 0 ? 'New arrivals' : query.trending && one.length === 0 ? 'Trending' : 'All sarees');
   const noSearch = () => { const next = new URLSearchParams(params); next.delete('q'); return next; };
   const panel = (p: URLSearchParams, change: (n: URLSearchParams) => void) => (facets.data ? <FilterFields facets={facets.data} params={p} onChange={change} />
     : facets.isError ? <div role="alert"><p className="mb-3">The filters did not load.</p><Button look="outline" onClick={() => void facets.refetch()}>Try again</Button></div>
@@ -61,11 +61,11 @@ export default function Shop() {
 
   return (
     <>
-      <Meta title={title} description={group?.description || 'Browse sarees and half sarees by fabric, colour, occasion and price.'} />
+      <Meta title={title} description={group?.description || 'Browse sarees and half sarees by category, fabric, price and occasion.'} />
       <header className="relative isolate overflow-hidden bg-deep text-on-deep">
         <Picture url="/images/satin-{w}.webp" alt="" sizes="100vw" className="absolute inset-0 -z-10 size-full opacity-60" />
         <div className="container-page py-8 lg:py-12">
-          <Title as="h1" text={q ? undefined : group?.description || 'Browse by fabric, colour, occasion and price'}>{title}</Title>
+          <Title as="h1" text={q ? undefined : group?.description || 'Browse by category, fabric, price and occasion'}>{title}</Title>
           {q && <div className="mt-2 flex flex-wrap justify-center gap-x-5">{[['Search again', () => setSearchOpen(true)], ['Clear search', () => go(noSearch())]].map(([label, act]) => <button key={label as string} type="button" onClick={act as () => void} className="min-h-11 font-semibold underline underline-offset-4">{label as string}</button>)}</div>}
         </div>
       </header>

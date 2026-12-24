@@ -45,8 +45,8 @@ function AddDialog({ onClose }: { onClose: () => void }) {
   });
   return (
     <FormDialog title="Add a team member" submit="Add team member" onClose={onClose} onSubmit={() => void submit()} busy={save.isPending} message={form.formState.errors.root?.server?.message}>
-      <TextField control={form.control} name="name" label="Name" maxLength={80} />
-      <TextField control={form.control} name="email" label="Email" type="email" hint="They log in with this. It cannot be changed later." />
+      <TextField control={form.control} name="name" label="Name" placeholder="For example: Priya Sharma" maxLength={80} />
+      <TextField control={form.control} name="email" label="Email" placeholder="name@example.com" type="email" hint="They log in with this. It cannot be changed later." />
       <PasswordField control={form.control} name="password" label="First password" />
       <SelectField control={form.control} name="role" label="Role" options={optionsOf(ROLE)} hint={ROLE_HINT} />
       <p className="text-muted">No email is sent. Give them the password yourself, and ask them to change it from My password.</p>
@@ -62,7 +62,7 @@ function EditDialog({ person, self, onClose }: { person: Admin; self: boolean; o
   });
   return (
     <FormDialog title={`Edit ${person.name}`} submit="Save changes" onClose={onClose} onSubmit={() => void submit()} busy={save.isPending} message={form.formState.errors.root?.server?.message}>
-      <TextField control={form.control} name="name" label="Name" maxLength={80} />
+      <TextField control={form.control} name="name" label="Name" placeholder="For example: Priya Sharma" maxLength={80} />
       <SelectField control={form.control} name="role" label="Role" options={optionsOf(ROLE)} disabled={self} hint={self ? 'You cannot change your own role. Another owner can.' : ROLE_HINT} />
     </FormDialog>
   );
@@ -76,7 +76,7 @@ function ResetDialog({ person, onClose }: { person: Admin; onClose: () => void }
   });
   return (
     <FormDialog title={`New password for ${person.name}`} submit="Set password" onClose={onClose} onSubmit={() => void submit()} busy={save.isPending} message={form.formState.errors.root?.server?.message}>
-      <p>They will be logged out everywhere. Give them the new password yourself, because no email is sent.</p>
+      <p>They will be logged out everywhere. Give them the new password yourself, because no email is sent. They can also choose one themselves with Forgot your password on the log in page.</p>
       <PasswordField control={form.control} name="password" label="New password" />
     </FormDialog>
   );
@@ -115,7 +115,7 @@ export default function TeamPage() {
   const close = () => setOpen(null);
   return (
     <>
-      <PageHeader title="Team" note="People who can log in to this panel.">
+      <PageHeader title="Team" note="People who can log in to this panel. Customers with an admin role are listed here too.">
         <Button look="primary" icon="plus" onClick={() => setOpen({ kind: 'add' })}>Add team member</Button>
       </PageHeader>
       <QueryView query={query}>{(list) => <DataTable caption="Team members" rows={list} columns={columns} idOf={(a) => a.id} />}</QueryView>

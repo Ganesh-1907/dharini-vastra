@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CUSTOMER } from '../env.ts';
+import { ADMIN, CUSTOMER, SHOP } from '../env.ts';
 import { api, customerToken, enterTestCode, logInCustomer, ownerToken, quickOrder, toPayment } from './actions.ts';
 import { shop } from './selectors.ts';
 
@@ -7,12 +7,12 @@ const PASSWORD = 'SilkSaree9';
 
 test('filters, sorting and search live in the address', async ({ page }) => {
   await page.goto('/shop');
-  await page.getByLabel(/^cotton/i).first().click();
+  await page.getByRole('checkbox', { name: 'Cotton', exact: true }).first().click();
   await expect(page).toHaveURL(/fabric=cotton/);
   await expect(page.getByRole('heading', { name: /weekday cotton/i })).toBeVisible();
   await expect(page.getByRole('heading', { name: /crepe silk/i })).toHaveCount(0);
   await page.reload();
-  await expect(page.getByLabel(/^cotton/i).first()).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Cotton', exact: true }).first()).toBeChecked();
   await page.getByRole('button', { name: /clear all/i }).first().click();
   await expect(page).not.toHaveURL(/fabric=/);
 
@@ -153,5 +153,20 @@ test('newsletter and every information page work', async ({ page, request }) => 
     await page.goto(`/${p.slug}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByText(/page not found/i)).toHaveCount(0);
+  }
+});
+
+test('the eye button shows and hides a password in the store and the admin panel', async ({ page }) => {
+  for (const url of [SHOP, ADMIN]) {
+    await page.goto(`${url}/login`);
+    const box = page.getByLabel('Password', { exact: true });
+    await expect(box).toHaveAttribute('placeholder', 'Enter your password');
+    await box.fill('Something9');
+    await expect(box).toHaveAttribute('type', 'password');
+    await page.getByRole('button', { name: 'Show password' }).click();
+    await expect(box).toHaveAttribute('type', 'text');
+    await expect(box).toHaveValue('Something9');
+    await page.getByRole('button', { name: 'Show password' }).click();
+    await expect(box).toHaveAttribute('type', 'password');
   }
 });

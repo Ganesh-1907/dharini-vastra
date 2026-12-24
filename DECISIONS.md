@@ -71,3 +71,24 @@ One line each. Change any of these if the owner prefers something else.
 - The store opens in light and has no animations.
 - The photo credits page was removed with the photos it credited.
 - The first hero slide and the four occasion cards now use pictures the owner made with Gemini. Festival and party are cropped closer so the saree can be seen at card size.
+
+## Home sections and categories
+- New arrivals, Trending and More from the collection are marks on the product with a saved order. Each section shows the first 8 and disappears when empty.
+- "Trending" is what the store team picks. It is not worked out from sales or views, so the store makes no claim about popularity.
+- Shop by category shows only categories. Fabrics moved to the shop filter, and fabrics or occasions with no products are left out of it. Every active category is listed.
+- The colour filter was removed at the owner's request. Colours are still chosen on the product page.
+- Only the owner can add categories and fabrics. Staff can arrange the home sections.
+- The sample categories are now bridal, silk, cotton, handloom, fancy and half sarees.
+- The admin panel uses the store's colours and fonts, and opens in light.
+- The dashboard's setup list was removed at the owner's request. Sample products are still marked on the Products page, and pages that need review in Store content.
+- Revenue counts placed orders after refunds, without cancelled ones. Weeks start on Monday.
+- A customer becomes an admin by setting `role` on their row in the User table: ADMIN gives staff access, SUPER_ADMIN gives owner access. They keep one password for the store and the panel. Team members added in the panel still work.
+- An admin role counts only while the customer's email is confirmed and the account is not blocked. Taking the role back works at once.
+- Admins reset a forgotten password with a code sent by email, like customers.
+- All emails share one template in the store's colours. The logo travels inside each email, so mail apps show it without loading pictures from the web.
+- The address in ADMIN_EMAIL gets an email for every new order.
+- Pictures are kept in Cloudflare R2, in a `dharini-vastra` folder, because the bucket also holds other files. The API serves them, so the bucket can stay private.
+- Photos can be up to 10 MB, from MAX_FILE_SIZE.
+- Payment messages from Razorpay are refused until RAZORPAY_WEBHOOK_SECRET is set, so nobody can fake one.
+- A store can go live without an SMS service (`SMS_PROVIDER=off`). Sign-up and codes then work by email only.
+- An admin reset request answers before the email is sent, so the timing does not show which emails have access.

@@ -59,7 +59,7 @@ export function ImagesField({ control, onBusy }: { control: Control<ProductForm,
         className="rounded-md border border-dashed border-edge p-4"
       >
         <label htmlFor={id} className="font-semibold">Add photos</label>
-        <p id={`${id}-h`} className="mb-2 text-muted">Choose several at once, or drop them here. JPG, PNG, WebP or AVIF, up to 12 MB each. Tall photos (4 by 5) look best.</p>
+        <p id={`${id}-h`} className="mb-2 text-muted">Choose several at once, or drop them here. JPG, PNG, WebP or AVIF, up to 10 MB each. Tall photos (4 by 5) look best.</p>
         <input
           id={id} type="file" multiple accept={IMAGE_TYPES} disabled={sending > 0} aria-describedby={`${id}-h`}
           onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; void add(files); }}
@@ -87,7 +87,7 @@ export function ImagesField({ control, onBusy }: { control: Control<ProductForm,
             </div>
             <div className="min-w-0 grow space-y-2">
               <p className="font-semibold">{NOTES[i] ?? `Photo ${i + 1}`}</p>
-              <TextField control={control} name={`images.${i}.alt`} label="Describe the photo" hint="Read aloud to people who cannot see it." maxLength={200} />
+              <TextField control={control} name={`images.${i}.alt`} label="Describe the photo" placeholder="For example: red silk saree with a gold border" hint="Read aloud to people who cannot see it." maxLength={200} />
               <SelectField control={control} name={`images.${i}.colour`} label="Shows the colour" nullable empty="Any colour" options={colours.map((c) => ({ value: c, label: c }))} />
               <Button look="quiet" icon="trash" onClick={() => remove(i)}>Remove photo</Button>
             </div>

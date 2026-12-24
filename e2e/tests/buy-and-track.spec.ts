@@ -15,7 +15,7 @@ test('owner adds a saree, a new customer buys and tracks it, and stock falls by 
     await ownerPage.goto(adminPaths.newProduct);
     const a = admin(ownerPage);
     await a.productName.fill(name);
-    await a.category.selectOption({ label: 'Sarees' });
+    await a.category.selectOption({ label: 'Silk sarees' });
     await a.fabric.selectOption({ label: 'Mysore silk' });
     await a.price.fill('6500');
     await a.mrp.fill('7200');

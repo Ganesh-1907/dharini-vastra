@@ -4,12 +4,11 @@ import { call, client } from '@/api/client';
 import { Button, Failed, LinkButton, Meta, Skeleton } from '@/components/ui';
 import { useSite } from '@/hooks/data';
 import { phoneText } from '@/lib/format';
+import { socialLinks } from '@/lib/social';
 import { openExternal } from '@/native';
 import { Markdown } from './Markdown';
 
 const Row = ({ name, children }: { name: string; children: ReactNode }) => <div className="border-t border-line py-4 last:border-b sm:grid sm:grid-cols-[9rem_1fr]"><dt className="font-semibold">{name}</dt><dd className="whitespace-pre-line [overflow-wrap:anywhere]">{children}</dd></div>;
-/** Social fields may hold a full address or just the account name. */
-const social = (site: string, v: string) => (/^https?:\/\//.test(v) ? v : `https://www.${site}.com/${v.replace(/^@/, '')}`);
 
 export default function Contact() {
   const site = useSite();
@@ -36,8 +35,7 @@ export default function Contact() {
             {s.phone && <Row name="Phone"><a className={out} href={`tel:${s.phone.replace(/\s/g, '')}`}>{phoneText(s.phone)}</a></Row>}
             {s.email && <Row name="Email"><a className={out} href={`mailto:${s.email}`}>{s.email}</a></Row>}
             {s.address && <Row name="Address">{s.address}</Row>}{s.hours && <Row name="Hours">{s.hours}</Row>}
-            {s.instagram && <Row name="Instagram"><a className={out} href={social('instagram', s.instagram)} target="_blank" rel="noopener noreferrer">Dharini Vastra on Instagram</a></Row>}
-            {s.facebook && <Row name="Facebook"><a className={out} href={social('facebook', s.facebook)} target="_blank" rel="noopener noreferrer">Dharini Vastra on Facebook</a></Row>}
+            {socialLinks(s).map((l) => <Row key={l.name} name={l.name}><a className={out} href={l.url} target="_blank" rel="noopener noreferrer">Dharini Vastra on {l.name}</a></Row>)}
           </dl>
           {!(s.phone || s.email || s.address || whatsapp) && <p className="text-muted">For help with an order, open it from My orders. You can see its status, cancel it or ask for a return there.</p>}
         </div>

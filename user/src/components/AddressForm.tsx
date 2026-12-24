@@ -52,13 +52,13 @@ export function AddressForm({ address, onSaved, onCancel, saveLabel = 'Save addr
   });
   return (
     <form noValidate onSubmit={(e) => void save(e)} className="grid gap-5 sm:grid-cols-2">
-      <Input label="Full name" autoComplete="name" error={errors.name?.message} {...register('name')} />
-      <Input label="Mobile number" type="tel" inputMode="tel" autoComplete="tel-national" hint="The courier calls this number." error={errors.phone?.message} {...register('phone')} />
-      <Input label="PIN code" inputMode="numeric" maxLength={6} autoComplete="postal-code" error={errors.pincode?.message} hint={<DeliveryHint pincode={pincode} />} {...register('pincode')} />
-      <Input label="City or town" autoComplete="address-level2" error={errors.city?.message} {...register('city')} />
-      <div className="sm:col-span-2"><Input label="House number and street" autoComplete="address-line1" error={errors.line1?.message} {...register('line1')} /></div>
-      <Input label="Area (optional)" autoComplete="address-line2" error={errors.line2?.message} {...register('line2')} />
-      <Input label="Landmark (optional)" error={errors.landmark?.message} {...register('landmark')} />
+      <Input label="Full name" placeholder="Who will receive it" autoComplete="name" error={errors.name?.message} {...register('name')} />
+      <Input label="Mobile number" placeholder="98765 43210" type="tel" inputMode="tel" autoComplete="tel-national" hint="The courier calls this number." error={errors.phone?.message} {...register('phone')} />
+      <Input label="PIN code" placeholder="560001" inputMode="numeric" maxLength={6} autoComplete="postal-code" error={errors.pincode?.message} hint={<DeliveryHint pincode={pincode} />} {...register('pincode')} />
+      <Input label="City or town" placeholder="For example: Bengaluru" autoComplete="address-level2" error={errors.city?.message} {...register('city')} />
+      <div className="sm:col-span-2"><Input label="House number and street" placeholder="For example: 12, Temple Street" autoComplete="address-line1" error={errors.line1?.message} {...register('line1')} /></div>
+      <Input label="Area (optional)" placeholder="For example: Malleshwaram" autoComplete="address-line2" error={errors.line2?.message} {...register('line2')} />
+      <Input label="Landmark (optional)" placeholder="For example: near the park" error={errors.landmark?.message} {...register('landmark')} />
       <div className="sm:col-span-2">
         <Select label="State" autoComplete="address-level1" error={errors.state?.message} defaultValue={address?.state ?? ''} {...register('state')}>
           <option value="" disabled>Choose a state</option>{STATES.map((s) => <option key={s}>{s}</option>)}

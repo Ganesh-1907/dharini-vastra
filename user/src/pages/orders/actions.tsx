@@ -38,7 +38,7 @@ export function CancelSheet({ order, onClose }: { order: Order; onClose: () => v
       <div className="grid gap-5">
         <p>{order.paymentMethod === 'ONLINE' ? 'We will refund the full amount to the account you paid from.' : 'You have not been charged.'}</p>
         <Select label="Why are you cancelling?" value={reason} error={missing && !reason ? missing : undefined} onChange={(e) => setReason(e.target.value)}><option value="" disabled>Choose a reason</option>{CANCEL.map((r) => <option key={r}>{r}</option>)}</Select>
-        <Textarea label={reason === 'Another reason' ? 'Your reason' : 'Anything to add? (optional)'} maxLength={200} value={more} error={missing && reason ? missing : undefined} onChange={(e) => setMore(e.target.value)} />
+        <Textarea label={reason === 'Another reason' ? 'Your reason' : 'Anything to add? (optional)'} placeholder="A few words are enough" maxLength={200} value={more} error={missing && reason ? missing : undefined} onChange={(e) => setMore(e.target.value)} />
         <Problem error={m.error} />
       </div>
     </Sheet>
@@ -102,8 +102,8 @@ export function ReturnSheet({ order, onClose }: { order: Order; onClose: () => v
           {say(errors.items) && <p role="alert" className="mt-2 text-sm font-semibold text-danger">{errors.items}</p>}
         </fieldset>
         <Select label="What is the reason?" value={reason} error={say(errors.reason)} onChange={(e) => setReason(e.target.value)}><option value="" disabled>Choose a reason</option>{RETURN.map((r) => <option key={r}>{r}</option>)}</Select>
-        <Textarea label={reason === 'Another reason' ? 'Tell us more' : 'Tell us more (optional)'} maxLength={1000} value={comments} error={say(errors.more)} onChange={(e) => setComments(e.target.value)} />
-        {cash && <Input label="UPI ID for your refund" autoCapitalize="none" value={upi} hint="You paid in cash, so we send the refund to this UPI ID." error={say(errors.upi) ?? (m.error instanceof ApiError ? m.error.fields.refundTo : undefined)} onChange={(e) => setUpi(e.target.value)} />}
+        <Textarea label={reason === 'Another reason' ? 'Tell us more' : 'Tell us more (optional)'} placeholder="What is wrong, and where on the piece" maxLength={1000} value={comments} error={say(errors.more)} onChange={(e) => setComments(e.target.value)} />
+        {cash && <Input label="UPI ID for your refund" placeholder="name@bank" autoCapitalize="none" value={upi} hint="You paid in cash, so we send the refund to this UPI ID." error={say(errors.upi) ?? (m.error instanceof ApiError ? m.error.fields.refundTo : undefined)} onChange={(e) => setUpi(e.target.value)} />}
         {!cash && !exchange && <p className="text-muted">The refund goes to the account you paid from, after we receive and check the items.</p>}
         <Problem error={m.error} />
       </div>
@@ -130,8 +130,8 @@ export function ReviewSheet({ item, orderId, onClose }: { item: Item; orderId: s
           <div className="mt-1 flex">{[1, 2, 3, 4, 5].map((n) => <label key={n} className="grid size-12 cursor-pointer place-items-center text-accent has-focus-visible:outline-2"><input type="radio" name="rating" className="sr-only" checked={rating === n} onChange={() => { setRating(n); setMissing(false); }} /><Icon name="star" className="size-8" filled={n <= rating} /><span className="sr-only">{n} out of 5</span></label>)}</div>
           {missing && <p role="alert" className="text-sm font-semibold text-danger">Choose a rating.</p>}
         </fieldset>
-        <Input label="Title (optional)" maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} />
-        <Textarea label="What did you think of it? (optional)" maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
+        <Input label="Title (optional)" placeholder="Sum it up in a few words" maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <Textarea label="What did you think of it? (optional)" placeholder="The colour, the feel, the drape" maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
         <Problem error={m.error} />
       </div>
     </Sheet>

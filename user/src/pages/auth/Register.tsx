@@ -29,8 +29,8 @@ export default function Register() {
       {/* The form stays in the page so that going back keeps what was typed. */}
       <form noValidate hidden={!!sent} onSubmit={(e) => void submit(e)}>
         <div className="grid gap-5">
-          <Input label="Your name" autoComplete="name" error={errors.name?.message} {...register('name')} />
-          <Input label="Email or mobile number" autoComplete="username" autoCapitalize="none" hint="We send a code here to confirm it is yours." error={errors.identifier?.message} {...register('identifier')} />
+          <Input label="Your name" placeholder="Enter your full name" autoComplete="name" error={errors.name?.message} {...register('name')} />
+          <Input label="Email or mobile number" placeholder="you@example.com or 98765 43210" autoComplete="username" autoCapitalize="none" hint="We send a code here to confirm it is yours." error={errors.identifier?.message} {...register('identifier')} />
           <PasswordInput label="Password" autoComplete="new-password" hint="At least 8 characters, with a letter and a number." error={errors.password?.message} {...register('password')} />
           {problem && <p role="alert" className="font-semibold text-danger">{problem}</p>}
           <Button type="submit" busy={isSubmitting}>Create account</Button>

@@ -25,7 +25,7 @@ export function DecideDialog({ item, approve, onClose }: Props & { approve: bool
     <FormDialog title={`${action} for ${item.orderNumber}`} submit={action} danger={!approve} onClose={onClose} onSubmit={submit} busy={save.isPending} error={save.error}>
       <p>{approve ? 'The customer will be asked to keep the item ready with its tags.' : 'The order goes back to delivered and the customer sees your reason.'}</p>
       <Field label={approve ? 'Message to the customer (optional)' : 'Reason'} error={problem} hint={approve ? 'For example, when the courier will collect it.' : undefined}>
-        {(a) => <textarea {...a} rows={3} maxLength={500} className="control py-2" value={note} onChange={(e) => setNote(e.target.value)} />}
+        {(a) => <textarea {...a} rows={3} maxLength={500} className="control py-2" placeholder="A short note" value={note} onChange={(e) => setNote(e.target.value)} />}
       </Field>
     </FormDialog>
   );
@@ -64,8 +64,8 @@ export function RefundReturnDialog({ item, onClose }: Props) {
       {item.paidByCash
         ? <p>This order was paid in cash. Send the money{item.refundTo && <> to <strong className="break-all">{item.refundTo}</strong></>} first, then record it here.</p>
         : <p>The money goes back to the account the customer paid from. This cannot be undone.</p>}
-      <Field label="Amount" error={errors.amountPaise} hint={`The pieces cost ${rupees(item.suggestedRefundPaise)} after any coupon. Delivery is not included.`}>{(a) => <NumberBox {...a} {...MONEY} value={amount} onChange={setAmount} />}</Field>
-      <Field label={item.paidByCash ? 'UPI or bank transfer reference' : 'Reference (optional)'} error={errors.reference}>{(a) => <input {...a} className="control" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />}</Field>
+      <Field label="Amount" error={errors.amountPaise} hint={`The pieces cost ${rupees(item.suggestedRefundPaise)} after any coupon. Delivery is not included.`}>{(a) => <NumberBox {...a} {...MONEY} placeholder="500" value={amount} onChange={setAmount} />}</Field>
+      <Field label={item.paidByCash ? 'UPI or bank transfer reference' : 'Reference (optional)'} error={errors.reference}>{(a) => <input {...a} className="control" maxLength={100} placeholder="The number on the payment receipt" value={reference} onChange={(e) => setReference(e.target.value)} />}</Field>
     </FormDialog>
   );
 }

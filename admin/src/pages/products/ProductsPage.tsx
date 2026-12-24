@@ -27,7 +27,7 @@ const COLUMNS: Column<ProductRow>[] = [
       <Picture src={p.image} className="aspect-[4/5] w-11 shrink-0 rounded" />
       <div className="min-w-0">
         <Link to={`/products/${p.id}`} className={`${textLink} inline-block py-1`}>{p.name}</Link>
-        <p className="flex flex-wrap gap-1 empty:hidden">{p.isSample && <Badge label="Sample" tone="info" />}{p.featured && <Badge label="Featured" />}{p.newArrival && <Badge label="New arrival" />}</p>
+        <p className="flex flex-wrap gap-1 empty:hidden">{p.isSample && <Badge label="Sample" tone="info" />}{p.newArrival && <Badge label="New arrival" />}{p.trending && <Badge label="Trending" />}{p.featured && <Badge label="Collection" />}</p>
       </div>
     </div>
   ) },
@@ -62,7 +62,7 @@ function SamplesNotice({ total }: { total: number }) {
     if (await confirm({ title: `Delete ${count(total, 'sample product')}?`, body: <p>All sample products and their stock are removed. Your own products are not touched. This cannot be undone.</p>, action: 'Delete all samples', danger: true })) remove.mutate();
   };
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-gold bg-surface px-4 py-3">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold bg-surface px-4 py-3">
       <p>{count(total, 'sample product')} in the store. Customers can see samples but cannot order them.</p>
       <Button look="danger-outline" busy={remove.isPending} onClick={() => void ask()}>Delete all samples ({number(total)})</Button>
     </div>

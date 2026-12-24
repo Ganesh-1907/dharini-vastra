@@ -11,7 +11,7 @@ import { AppError } from './lib/errors.js';
 import { apiLimiter } from './lib/limits.js';
 import { log } from './lib/log.js';
 import { openapiDocument } from './openapi.js';
-import { LOCAL_ROOT } from './providers/storage.js';
+import { storage } from './providers/storage.js';
 import { api } from './routes/index.js';
 import { handleWebhook } from './services/payments.js';
 import { seo, website } from './web.js';
@@ -48,7 +48,7 @@ export function createApp() {
     await handleWebhook(req.body as Buffer, String(req.headers['x-razorpay-signature'] ?? ''), req.headers['x-razorpay-event-id'] as string | undefined);
     res.json({ ok: true });
   });
-  app.use('/media', express.static(LOCAL_ROOT, { immutable: true, maxAge: '365d', index: false, dotfiles: 'deny', fallthrough: false }));
+  app.use('/media', storage.serve);
   app.use(express.json({ limit: '1mb' }), cookieParser());
   const spec = openapiDocument();
   app.get('/api/v1/openapi.json', (_req, res) => { res.json(spec); });
@@ -63,7 +63,7 @@ export function createApp() {
     let e: AppError;
     const status = (err as { status?: number }).status;
     if (err instanceof AppError) e = err;
-    else if (err instanceof MulterError) e = new AppError(413, 'upload_too_large', err.code === 'LIMIT_FILE_SIZE' ? 'That file is too large. Photos can be up to 12 MB and videos up to 60 MB.' : 'Too many files at once. Upload up to 12 at a time.');
+    else if (err instanceof MulterError) e = new AppError(413, 'upload_too_large', err.code === 'LIMIT_FILE_SIZE' ? `That file is too large. Photos can be up to ${Math.floor(env.MAX_FILE_SIZE / 1_048_576)} MB and videos up to 60 MB.` : 'Too many files at once. Upload up to 12 at a time.');
     else if (status && status >= 400 && status < 500) e = new AppError(status, 'bad_request', status === 404 ? 'This file was not found.' : 'This request could not be read.');
     else {
       log.error({ err, path: req.path }, 'unexpected error');

@@ -34,7 +34,7 @@ export default function Track() {
         <form noValidate hidden={!!sent} onSubmit={(e) => void submit(e)}><div className="grid gap-5">
           <p className="text-muted">{user ? <>Your orders are also in <Link className="link" to="/account/orders">my orders</Link>.</> : 'You do not need to log in. We send a code to your mobile number.'}</p>
           <Input label="Order number" placeholder="DV-2026-000001" autoCapitalize="characters" error={errors.number?.message} {...register('number')} />
-          <Input label="Mobile number on the order" type="tel" inputMode="tel" autoComplete="tel-national" error={errors.phone?.message} {...register('phone')} />
+          <Input label="Mobile number on the order" placeholder="98765 43210" type="tel" inputMode="tel" autoComplete="tel-national" error={errors.phone?.message} {...register('phone')} />
           {problem && <p role="alert" className="font-semibold text-danger">{problem}</p>}
           <Button type="submit" busy={isSubmitting}>Send code</Button>
         </div></form>

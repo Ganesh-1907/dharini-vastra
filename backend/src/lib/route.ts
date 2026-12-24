@@ -3,6 +3,7 @@ import type { Request, RequestHandler, Response, Router } from 'express';
 import { z } from 'zod';
 import { db } from '../db.js';
 import type { Admin, User } from '../generated/prisma/client.js';
+import { adminById } from '../services/admins.js';
 import { AppError, forbidden, unauthorised } from './errors.js';
 import { verifyToken } from './tokens.js';
 
@@ -61,8 +62,8 @@ async function currentUser(req: Request): Promise<User | null> {
 async function currentAdmin(req: Request, ownerOnly: boolean): Promise<Admin> {
   const token = bearer(req);
   if (!token) throw unauthorised();
-  const admin = await db.admin.findUnique({ where: { id: await verifyToken(token, 'admin', 'admin') } });
-  if (!admin?.active) throw unauthorised();
+  const admin = await adminById(await verifyToken(token, 'admin', 'admin'));
+  if (!admin) throw unauthorised();
   if (ownerOnly && admin.role !== 'OWNER') throw forbidden('Only the owner can do this.');
   return admin;
 }

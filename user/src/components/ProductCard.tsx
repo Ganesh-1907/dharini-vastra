@@ -21,7 +21,7 @@ export function ProductCard({ product: p, sizes = '(min-width: 1024px) 25vw, 50v
         <div className="relative aspect-[3/4] overflow-hidden">
           {front && <Picture url={front.url} alt={front.alt} sizes={sizes} className={`absolute inset-0 size-full ${out ? 'opacity-60' : ''}`} />}
           {drape && !out && <Picture url={drape.url} alt="" sizes={sizes} className="absolute inset-0 size-full opacity-0 [@media(hover:hover)]:group-hover:opacity-100" />}
-          {(out || p.isSample) && <span className="absolute top-3 left-3 rounded-full bg-surface px-3 py-1 text-[13px] font-semibold">{out ? 'Out of stock' : 'Sample'}</span>}
+          {(out || p.isSample) && <span className="absolute bottom-3 left-3 rounded-full bg-surface px-3 py-1 text-[13px] font-semibold">{out ? 'Out of stock' : 'Sample'}</span>}
         </div>
         <div className="p-3 lg:p-4">
           <h3 className="text-[17px] leading-snug tracking-normal lg:text-lg">{p.name}</h3>

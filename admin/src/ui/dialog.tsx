@@ -25,7 +25,7 @@ export function Dialog({ title, onClose, busy, wide, children }: DialogProps) {
       className={`m-auto max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface p-0 text-text ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
     >
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface py-2 pr-2 pl-5">
-        <h2 id={id} className="text-base font-bold">{title}</h2>
+        <h2 id={id} className="font-display text-xl leading-tight">{title}</h2>
         <IconButton label="Close" icon="close" onClick={onClose} disabled={busy} />
       </div>
       <div className="p-5">{children}</div>

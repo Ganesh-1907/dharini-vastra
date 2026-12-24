@@ -32,8 +32,9 @@ export function Header() {
   const { items } = useWishlist();
   const user = useSession((s) => s.user);
   const { setCartOpen, setSearchOpen } = useUi();
-  const links = [
-    { to: '/', label: 'Home' }, { to: '/shop', label: 'Shop' }, ...(site?.categories ?? []).slice(0, 4).map((c) => ({ to: `/shop?category=${c.slug}`, label: c.name })), { to: '/shop?newArrival=true', label: 'New arrivals' }, { to: '/about', label: 'Our story' },
+  // Every category is in the phone menu. The bar has room for one, or three on wide screens.
+  const links: { to: string; label: string; extra?: number }[] = [
+    { to: '/', label: 'Home' }, { to: '/shop', label: 'Shop' }, ...(site?.categories ?? []).map((c, i) => ({ to: `/shop?category=${c.slug}`, label: c.name, extra: i })), { to: '/shop?newArrival=true', label: 'New arrivals' }, { to: '/about', label: 'Our story' },
   ];
   return (
     <header className={`fixed inset-x-0 top-0 z-40 pt-[var(--safe-t)] text-on-deep ${over ? 'header-shade' : 'bg-deep'}`}>
@@ -44,7 +45,7 @@ export function Header() {
           <span className="hidden text-center min-[360px]:block"><span className="block font-display text-xl leading-tight text-soft-gold lg:text-2xl">Dharini Vastra</span><span className="block text-xs">{site?.store.tagline || 'Wear the Elegance'}</span></span>
         </Link>
         <nav aria-label="Main" className="mx-auto hidden items-center gap-7 lg:flex">
-          {links.map((l) => <Link key={l.to} to={l.to} aria-current={pathname + search === l.to ? 'page' : undefined} className="border-b-2 border-transparent py-1.5 font-semibold hover:border-soft-gold aria-[current=page]:border-on-deep">{l.label}</Link>)}
+          {links.filter((l) => (l.extra ?? 0) < 3).map((l) => <Link key={l.to} to={l.to} aria-current={pathname + search === l.to ? 'page' : undefined} className={`${l.extra ? 'hidden xl:block ' : ''}border-b-2 border-transparent py-1.5 font-semibold hover:border-soft-gold aria-[current=page]:border-on-deep`}>{l.label}</Link>)}
         </nav>
         <div className="ml-auto flex items-center lg:ml-0">
           <button type="button" className={iconButton} onClick={() => setSearchOpen(true)} aria-label="Search"><Icon name="search" /></button>

@@ -38,7 +38,7 @@ function NameForm() {
   const [problem, setProblem] = useState<string | null>(null);
   const { register, handleSubmit, setError, reset, formState: { errors, isSubmitting, isDirty } } = useForm({ resolver: zodResolver(z.object({ name: required('Enter your name.', 80) })), defaultValues: { name: user?.name ?? '' } });
   const save = handleSubmit(async (body) => { setProblem(null); try { const u = await call(client.PATCH('/me', { body })); setUser(u); reset({ name: u.name }); toast('Name saved.'); } catch (e) { setProblem(applyErrors(e, setError, ['name'])); } });
-  return <form noValidate className="mt-8 grid gap-4" onSubmit={(e) => void save(e)}><Input label="Your name" autoComplete="name" error={errors.name?.message} {...register('name')} /><Alert text={problem} /><Button type="submit" className="justify-self-start" disabled={!isDirty} busy={isSubmitting}>Save name</Button></form>;
+  return <form noValidate className="mt-8 grid gap-4" onSubmit={(e) => void save(e)}><Input label="Your name" placeholder="Enter your full name" autoComplete="name" error={errors.name?.message} {...register('name')} /><Alert text={problem} /><Button type="submit" className="justify-self-start" disabled={!isDirty} busy={isSubmitting}>Save name</Button></form>;
 }
 function ContactSheet({ kind, onClose }: { kind: 'email' | 'phone'; onClose: () => void }) {
   const setUser = useSession((s) => s.setUser);
@@ -54,7 +54,7 @@ function ContactSheet({ kind, onClose }: { kind: 'email' | 'phone'; onClose: () 
     <Sheet open side="center" title={email ? 'Your email' : 'Your mobile number'} onClose={onClose}>
       {sent ? <CodeStep intro={`Enter the code sent to ${sent.sentTo}.`} testCode={sent.testCode} action="Confirm" onBack={() => setSent(null)} onResend={() => send(sent.identifier)}
         onVerify={async (code) => { setUser(await call(client.POST('/me/contact/verify', { body: { identifier: sent.identifier, code } }))); toast(email ? 'Email saved.' : 'Mobile number saved.'); onClose(); }} />
-        : <form noValidate className="grid gap-5" onSubmit={(e) => void submit(e)}><Input label={email ? 'New email' : 'New mobile number'} type={email ? 'email' : 'tel'} autoComplete={email ? 'email' : 'tel-national'} hint="We send a code to confirm it is yours." error={errors.identifier?.message} {...register('identifier')} /><Alert text={problem} /><Button type="submit" busy={isSubmitting}>Send code</Button></form>}
+        : <form noValidate className="grid gap-5" onSubmit={(e) => void submit(e)}><Input label={email ? 'New email' : 'New mobile number'} placeholder={email ? 'you@example.com' : '98765 43210'} type={email ? 'email' : 'tel'} autoComplete={email ? 'email' : 'tel-national'} hint="We send a code to confirm it is yours." error={errors.identifier?.message} {...register('identifier')} /><Alert text={problem} /><Button type="submit" busy={isSubmitting}>Send code</Button></form>}
     </Sheet>
   );
 }

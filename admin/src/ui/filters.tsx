@@ -40,7 +40,7 @@ export function DateFilter({ label, value, min, max, onChange }: { label: string
 
 export function FilterBar({ children, filtered, onClear }: { children: ReactNode; filtered: boolean; onClear: () => void }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end gap-3">
+    <div className="panel mb-5 flex flex-wrap items-end gap-3 p-4">
       {children}
       {filtered && <Button look="quiet" onClick={onClear}>Clear filters</Button>}
     </div>

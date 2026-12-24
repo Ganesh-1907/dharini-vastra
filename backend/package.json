@@ -66,6 +66,7 @@
     "db:migrate:dev": "prisma migrate dev",
     "seed": "tsx prisma/seed.ts",
     "seed:admin": "tsx prisma/seed-admin.ts",
+    "storage:to-r2": "tsx scripts/storage-to-r2.ts",
     "seed:content": "tsx prisma/seed-content.ts",
     "postinstall": "prisma generate"
   },

@@ -14,28 +14,28 @@ export function Collections({ groups }: { groups: Schemas['Group'][] | undefined
       <Title id="home-collections" text="Start with where you are wearing it">Our collections</Title>
       <ul className="mt-7 grid grid-cols-2 gap-4 lg:mt-9 lg:grid-cols-4 lg:gap-6">
         {groups ? groups.map((g) => (
-          <li key={g.slug}><Link to={`/shop?occasion=${g.slug}`} className="group relative block aspect-[4/4.6] overflow-hidden rounded-lg bg-sunken lg:aspect-[1/1]">
+          <li key={g.slug}><Link to={`/shop?occasion=${g.slug}`} className="group relative block aspect-[3/4] overflow-hidden rounded-lg bg-sunken">
             <Cloth image={g.image} name={g.name} sizes="(min-width: 1024px) 310px, 50vw" />
             <span className="absolute bottom-3 left-1/2 flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-md bg-deep/90 px-4 text-[15px] font-semibold whitespace-nowrap text-on-deep group-hover:bg-deep lg:text-base">{g.name}<Icon name="arrow" className="size-4" /></span>
           </Link></li>
-        )) : [0, 1, 2, 3].map((i) => <li key={i}><Skeleton className="aspect-square rounded-lg" /></li>)}
+        )) : [0, 1, 2, 3].map((i) => <li key={i}><Skeleton className="aspect-[3/4] rounded-lg" /></li>)}
       </ul>
     </section>
   );
 }
-/** Round pictures for categories and fabrics. */
-export function Circles({ site }: { site: Schemas['Site'] | undefined }) {
-  const all = site && [...site.categories.map((c) => ({ ...c, to: `/shop?category=${c.slug}` })), ...site.fabrics.map((f) => ({ ...f, to: `/shop?fabric=${f.slug}` }))];
+/** Round pictures for the categories set in the admin panel. */
+export function Circles({ groups }: { groups: Schemas['Group'][] | undefined }) {
+  if (groups && !groups.length) return null;
   return (
     <section aria-labelledby="home-categories" className="container-page pb-12 lg:pb-16">
       <Title id="home-categories">Shop by category</Title>
-      <ul className="mt-7 flex flex-wrap justify-center gap-x-4 gap-y-6 lg:mt-9 lg:flex-nowrap lg:justify-between">
-        {all ? all.map((g) => (
-          <li key={g.to} className="w-[calc((100%-2rem)/3)] max-w-[130px] lg:w-auto lg:flex-1"><Link to={g.to} className="group block text-center">
-            <span className="block aspect-square overflow-hidden rounded-full border-2 border-gold bg-sunken p-[3px] group-hover:border-primary"><Cloth image={g.image} name={g.name} sizes="130px" className="rounded-full" /></span>
+      <ul className="mt-7 flex flex-wrap justify-center gap-x-4 gap-y-6 lg:mt-9 lg:gap-x-10 lg:gap-y-8">
+        {groups ? groups.map((g) => (
+          <li key={g.slug} className="w-[calc((100%-2rem)/3)] max-w-[160px]"><Link to={`/shop?category=${g.slug}`} className="group block text-center">
+            <span className="block aspect-square overflow-hidden rounded-full border-2 border-gold bg-sunken p-[3px] group-hover:border-primary"><Cloth image={g.image} name={g.name} sizes="160px" className="rounded-full" /></span>
             <span className="mt-3 block font-display text-[15px] leading-tight font-medium lg:text-base">{g.name}</span>
           </Link></li>
-        )) : [0, 1, 2, 3, 4, 5].map((i) => <li key={i} className="w-[calc((100%-2rem)/3)] max-w-[130px]"><Skeleton className="aspect-square rounded-full" /></li>)}
+        )) : [0, 1, 2, 3, 4, 5].map((i) => <li key={i} className="w-[calc((100%-2rem)/3)] max-w-[160px]"><Skeleton className="aspect-square rounded-full" /></li>)}
       </ul>
     </section>
   );

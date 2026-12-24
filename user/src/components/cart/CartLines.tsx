@@ -85,7 +85,7 @@ function CouponBox({ code, problem }: { code: string | null; problem: string | n
   const submit = (e: FormEvent) => { e.preventDefault(); if (text.trim()) change(text.trim()); else setError('Enter a coupon code.'); };
   return (
     <form onSubmit={submit} noValidate className="grid grid-cols-[1fr_auto] items-start gap-2">
-      <Input label="Coupon code" value={text} onChange={(e) => { setText(e.target.value); setError(''); }} error={error} autoComplete="off" autoCapitalize="characters" maxLength={20} className="uppercase" />
+      <Input label="Coupon code" placeholder="Enter your code" value={text} onChange={(e) => { setText(e.target.value); setError(''); }} error={error} autoComplete="off" autoCapitalize="characters" maxLength={20} className="uppercase" />
       <Button type="submit" look="outline" busy={coupon.isPending} className="mt-[30px]">Apply</Button>
     </form>
   );

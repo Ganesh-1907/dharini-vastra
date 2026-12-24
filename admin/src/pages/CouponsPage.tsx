@@ -88,13 +88,13 @@ function CouponDialog({ coupon, onClose }: { coupon: Coupon | null; onClose: () 
       <div className="grid gap-4 sm:grid-cols-2">
         {type === 'PERCENT' ? (
           <>
-            <NumberField key="percent" control={control} name="value" label="Percentage off" suffix="%" />
-            <MoneyField control={control} name="maxDiscountPaise" label="Most it can take off" hint="Leave empty for no limit." />
+            <NumberField key="percent" control={control} name="value" label="Percentage off" placeholder="10" suffix="%" />
+            <MoneyField control={control} name="maxDiscountPaise" label="Most it can take off" placeholder="1,000" hint="Leave empty for no limit." />
           </>
-        ) : <MoneyField key="flat" control={control} name="value" label="Amount off" />}
-        <MoneyField control={control} name="minOrderPaise" label="Smallest order" hint="Leave empty for any order." />
-        <NumberField control={control} name="perUserLimit" label="Uses for each customer" />
-        <NumberField control={control} name="usageLimit" label="Uses in total" hint="Leave empty for no limit." />
+        ) : <MoneyField key="flat" control={control} name="value" label="Amount off" placeholder="500" />}
+        <MoneyField control={control} name="minOrderPaise" label="Smallest order" placeholder="2,000" hint="Leave empty for any order." />
+        <NumberField control={control} name="perUserLimit" label="Uses for each customer" placeholder="1" />
+        <NumberField control={control} name="usageLimit" label="Uses in total" placeholder="100" hint="Leave empty for no limit." />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField control={control} name="startsAt" type="date" label="First day" hint="Leave empty to start now." />

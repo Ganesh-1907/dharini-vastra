@@ -3,9 +3,9 @@ import path from 'node:path';
 import express, { Router } from 'express';
 import { db } from './db.js';
 import { env } from './env.js';
+import { esc } from './lib/mail.js';
 import { rupees } from './lib/format.js';
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const absolute = (url: string) => (url.startsWith('http') ? url : `${url.startsWith('/media/') ? env.API_URL : env.USER_URL}${url}`).replace('{w}', '1200');
 
 export const seo = Router();

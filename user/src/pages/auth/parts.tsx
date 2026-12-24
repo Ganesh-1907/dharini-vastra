@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { messageOf } from '@/api/client';
-import { Button, Input, Picture } from '@/components/ui';
+import { Button, Icon, Input, Picture } from '@/components/ui';
 import { useNow } from '@/hooks/useNow';
 
 export interface Sent { sentTo: string; testCode: string | null }
@@ -13,9 +13,10 @@ export function useNextQuery() {
 }
 export function AuthPage({ title, text, children }: { title: string; text?: ReactNode; children: ReactNode }) {
   return (
-    <div className="grid lg:min-h-[calc(100dvh-88px)] lg:grid-cols-2">
-      <Picture url="/images/portrait-{w}.webp" alt="" sizes="50vw" className="hidden size-full max-h-[1000px] lg:block" />
-      <div className="container-page max-w-xl py-12 lg:self-center"><h1>{title}</h1>{text && <p className="mt-3 text-muted">{text}</p>}<div className="mt-8">{children}</div></div>
+    <div className="grid lg:min-h-[calc(100dvh-5rem)] lg:grid-cols-2">
+      {/* A strip above the form on phones, and half the page on wide screens. The photo is cropped from a wide one, so it needs a wide size. */}
+      <div className="relative h-44 sm:h-60 lg:h-auto"><Picture eager url="/images/hero-palace-{w}.webp" alt="" sizes="100vw" focusX={82} className="absolute inset-0 size-full" /></div>
+      <div className="container-page max-w-xl py-8 lg:self-center lg:py-12"><h1>{title}</h1>{text && <p className="mt-3 text-muted">{text}</p>}<div className="mt-8">{children}</div></div>
     </div>
   );
 }
@@ -61,14 +62,17 @@ export function CodeStep({ intro, testCode, onVerify, onResend, onBack, backLabe
   );
 }
 export const CodeInput = ({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) => (
-  <Input label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={value} error={error} onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} />
+  <Input label="6-digit code" placeholder="Enter the code we sent" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={value} error={error} onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} />
 );
-export function PasswordInput({ label, error, hint, ...p }: React.ComponentProps<typeof Input>) {
+/** A password with an eye button that shows what was typed. */
+export function PasswordInput(p: React.ComponentProps<typeof Input>) {
   const [shown, setShown] = useState(false);
+  const isNew = p.autoComplete === 'new-password';
   return (
-    <div className="relative">
-      <Input label={label} error={error} hint={hint} {...p} type={shown ? 'text' : 'password'} />
-      <button type="button" aria-pressed={shown} aria-label={`Show ${label.toLowerCase()}`} onClick={() => setShown(!shown)} className="absolute top-0 right-0 min-h-7 px-1 text-sm font-semibold text-accent underline underline-offset-4">{shown ? 'Hide' : 'Show'}</button>
-    </div>
+    <Input placeholder={isNew ? 'Type a new password' : `Enter your ${p.label.toLowerCase()}`} autoCapitalize="none" spellCheck={false} {...p} type={shown ? 'text' : 'password'} end={
+      <button type="button" aria-pressed={shown} aria-label={`Show ${p.label.toLowerCase()}`} title={shown ? 'Hide password' : 'Show password'} onClick={() => setShown(!shown)} className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-md text-muted hover:text-ink">
+        <Icon name={shown ? 'eyeOff' : 'eye'} className="size-[22px]" />
+      </button>
+    } />
   );
 }

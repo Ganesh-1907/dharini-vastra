@@ -34,7 +34,7 @@ export default function Forgot() {
       {sent ? (
         <form noValidate onSubmit={(e) => void finish(e)} className="grid gap-5">
           <TestCode code={sent.testCode} />
-          <Input label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} error={second.formState.errors.code?.message} {...second.register('code')} />
+          <Input label="6-digit code" placeholder="Enter the code we sent" inputMode="numeric" autoComplete="one-time-code" maxLength={6} error={second.formState.errors.code?.message} {...second.register('code')} />
           <PasswordInput label="New password" autoComplete="new-password" hint="At least 8 characters, with a letter and a number." error={second.formState.errors.password?.message} {...second.register('password')} />
           {alert}
           <Button type="submit" busy={second.formState.isSubmitting}>Save password and log in</Button>
@@ -43,7 +43,7 @@ export default function Forgot() {
         </form>
       ) : (
         <form noValidate onSubmit={(e) => void start(e)} className="grid gap-5">
-          <Input label="Email or mobile number" autoComplete="username" autoCapitalize="none" error={first.formState.errors.identifier?.message} {...first.register('identifier')} />
+          <Input label="Email or mobile number" placeholder="you@example.com or 98765 43210" autoComplete="username" autoCapitalize="none" error={first.formState.errors.identifier?.message} {...first.register('identifier')} />
           {alert}
           <Button type="submit" busy={first.formState.isSubmitting}>Send code</Button>
           <Link className="link justify-self-start py-2" to={`/login${query}`}>Back to log in</Link>

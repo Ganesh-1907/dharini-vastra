@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { ContentType, db, isUniqueViolation } from '../db.js';
-import { bestSellers, cardInclude, cards, ratingOf, toCard, whereProducts } from '../data/products.js';
+import { bestSellers, cardInclude, cards, ratingOf, shelfCards, toCard, whereProducts } from '../data/products.js';
 import { badRequest, notFound } from '../lib/errors.js';
 import { formLimiter } from '../lib/limits.js';
 import { route, z } from '../lib/route.js';
@@ -37,17 +37,17 @@ route(catalogue, {
 
 route(catalogue, {
   method: 'get', path: '/home', tag: 'Site', summary: 'Everything on the home page', auth: 'public',
-  response: z.object({ hero: z.array(Block), banners: z.array(Block), lookbook: z.array(Block), story: z.array(Block), newArrivals: z.array(ProductCard), bestSellers: z.array(ProductCard), reviews: z.array(PublicReview) }).openapi('Home'),
+  response: z.object({ hero: z.array(Block), banners: z.array(Block), lookbook: z.array(Block), story: z.array(Block), newArrivals: z.array(ProductCard), trending: z.array(ProductCard), collection: z.array(ProductCard), bestSellers: z.array(ProductCard), reviews: z.array(PublicReview) }).openapi('Home'),
 }, async () => {
   const { bestSellerMinOrders } = await getSetting('home');
-  const [blocks, fresh, best, reviews] = await Promise.all([
+  const [blocks, newArrivals, trending, collection, best, reviews] = await Promise.all([
     db.contentBlock.findMany({ where: { active: true, type: { not: 'PAGE' } }, orderBy: { sortOrder: 'asc' } }),
-    cards({ where: whereProducts({ category: [], fabric: [], occasion: [], colour: [], newArrival: true }), orderBy: [{ publishedAt: 'desc' }], take: 10 }),
+    shelfCards('new-arrivals'), shelfCards('trending'), shelfCards('collection'),
     bestSellers(bestSellerMinOrders),
     db.review.findMany({ where: { status: 'APPROVED', product: { status: 'PUBLISHED' }, OR: [{ body: { not: '' } }, { title: { not: '' } }] }, orderBy: { createdAt: 'desc' }, take: 3, include: { user: { select: { name: true } } } }),
   ]);
   const of = (t: string) => blocks.filter((b) => b.type === t);
-  return { hero: of('HERO'), banners: of('BANNER'), lookbook: of('LOOKBOOK'), story: of('STORY'), newArrivals: fresh, bestSellers: best, reviews: reviews.map((r) => ({ ...r, name: r.user.name.split(' ')[0] || 'Customer' })) };
+  return { hero: of('HERO'), banners: of('BANNER'), lookbook: of('LOOKBOOK'), story: of('STORY'), newArrivals, trending, collection, bestSellers: best, reviews: reviews.map((r) => ({ ...r, name: r.user.name.split(' ')[0] || 'Customer' })) };
 });
 
 route(catalogue, {
@@ -69,7 +69,7 @@ route(catalogue, {
   query: PageQuery.extend({
     category: listParam, fabric: listParam, occasion: listParam, colour: listParam, q: z.string().max(100).optional(),
     minPrice: z.preprocess(blank, z.coerce.number().min(0).max(1e7).optional()).openapi({ type: 'number' }), maxPrice: z.preprocess(blank, z.coerce.number().min(0).max(1e7).optional()).openapi({ type: 'number' }),
-    inStock: flag, newArrival: flag, sort: z.enum(['newest', 'price-low', 'price-high', 'featured']).default('featured'),
+    inStock: flag, newArrival: flag, trending: flag, sort: z.enum(['newest', 'price-low', 'price-high', 'featured']).default('featured'),
   }),
   response: paged(ProductCard).openapi('ProductPage'),
 }, async ({ query: q }) => {
@@ -81,19 +81,18 @@ route(catalogue, {
 });
 
 route(catalogue, {
-  method: 'get', path: '/products/filters', tag, summary: 'Filter choices that have products', auth: 'public',
+  method: 'get', path: '/products/filters', tag, summary: 'Filter choices', auth: 'public',
   response: z.object({
-    categories: z.array(Group), fabrics: z.array(Group), occasions: z.array(Group), colours: z.array(z.object({ name: z.string(), hex: z.string() })), minPaise: z.number(), maxPaise: z.number(),
+    categories: z.array(Group), fabrics: z.array(Group), occasions: z.array(Group), minPaise: z.number(), maxPaise: z.number(),
   }).openapi('Filters'),
 }, async () => {
   const live = { status: 'PUBLISHED' } as const;
   const used = { where: { active: true, products: { some: live } }, orderBy: { sortOrder: 'asc' } } as const;
-  const [categories, fabrics, occasions, variants, range] = await Promise.all([
-    db.category.findMany(used), db.fabric.findMany(used), db.occasion.findMany(used),
-    db.variant.findMany({ where: { active: true, product: live }, distinct: ['colourFamily'], orderBy: { colourFamily: 'asc' } }),
+  const [categories, fabrics, occasions, range] = await Promise.all([
+    db.category.findMany(active), db.fabric.findMany(used), db.occasion.findMany(used),
     db.product.aggregate({ where: live, _min: { pricePaise: true }, _max: { pricePaise: true } }),
   ]);
-  return { categories, fabrics, occasions, colours: variants.map((v) => ({ name: v.colourFamily, hex: v.colourHex })), minPaise: range._min.pricePaise ?? 0, maxPaise: range._max.pricePaise ?? 0 };
+  return { categories, fabrics, occasions, minPaise: range._min.pricePaise ?? 0, maxPaise: range._max.pricePaise ?? 0 };
 });
 
 route(catalogue, {

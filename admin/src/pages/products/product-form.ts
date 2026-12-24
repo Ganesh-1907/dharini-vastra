@@ -34,7 +34,7 @@ export const ProductSchema = z.object({
   blouseIncluded: z.boolean(), blouseLengthCm: optionalNumber(10, 300), blouseNote: text(200),
   videoUrl: z.string().nullable(),
   status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']),
-  featured: z.boolean(), newArrival: z.boolean(),
+  featured: z.boolean(), newArrival: z.boolean(), trending: z.boolean(),
   metaTitle: text(120), metaDescription: text(300),
   images: z.array(z.object({ url: z.string(), alt: text(200), colour: z.string().nullable() })).max(20, 'Use up to 20 photos.'),
   variants: z.array(Variant).min(1, 'Add at least one colour.').max(80, 'Use up to 80 rows.'),
@@ -56,7 +56,7 @@ export const newVariant = (from: Partial<VariantForm> = {}): VariantForm => ({
 });
 export const BLANK: ProductForm = {
   name: '', slug: '', description: '', categoryId: '', fabricId: '', occasionIds: [], pricePaise: null, mrpPaise: null, costPaise: null, workType: '', washCare: '', lengthCm: null,
-  blouseIncluded: false, blouseLengthCm: null, blouseNote: '', videoUrl: null, status: 'DRAFT', featured: false, newArrival: false, metaTitle: '', metaDescription: '', images: [], variants: [newVariant()],
+  blouseIncluded: false, blouseLengthCm: null, blouseNote: '', videoUrl: null, status: 'DRAFT', featured: false, newArrival: false, trending: false, metaTitle: '', metaDescription: '', images: [], variants: [newVariant()],
 };
 
 /** Extra server fields such as isSample are dropped again by ProductSchema on save. */

@@ -5,7 +5,7 @@ const paise = z.number().int().min(0).max(100_000_00);
 export const SETTINGS = {
   store: z.object({
     name: z.string().min(1), tagline: z.string(), email: z.string(), phone: z.string(), whatsapp: z.string(),
-    address: z.string(), hours: z.string(), instagram: z.string(), facebook: z.string(),
+    address: z.string(), hours: z.string(), instagram: z.string(), facebook: z.string(), youtube: z.string(), twitter: z.string(),
     promises: z.array(z.object({ title: z.string().min(1), text: z.string() })).max(6),
     detailsConfirmed: z.boolean(),
   }),
@@ -36,7 +36,7 @@ type Value<K extends SettingKey> = z.output<(typeof SETTINGS)[K]>;
 export const DEFAULTS: { [K in SettingKey]: Value<K> } = {
   store: {
     name: 'Dharini Vastra', tagline: 'Wear the Elegance', email: '', phone: '', whatsapp: '', address: '', hours: '',
-    instagram: '', facebook: '',
+    instagram: '', facebook: '', youtube: '', twitter: '',
     promises: [
       { title: 'Details in plain words', text: 'Fabric, length and blouse piece are listed for every saree.' },
       { title: 'Help before you buy', text: 'Ask us about drape, colour, or fall and pico. Our details are on the contact page.' },

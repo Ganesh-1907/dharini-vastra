@@ -14,6 +14,7 @@ export const NAV: { title: string; items: NavItem[] }[] = [
     { to: '/products', label: 'Products', icon: 'products' },
     { to: '/inventory', label: 'Inventory', icon: 'inventory' },
     { to: '/groups', label: 'Categories and fabrics', icon: 'groups' },
+    { to: '/home', label: 'Home page products', icon: 'shelf' },
     { to: '/coupons', label: 'Coupons', icon: 'coupons', owner: true },
   ] },
   { title: 'Store', items: [

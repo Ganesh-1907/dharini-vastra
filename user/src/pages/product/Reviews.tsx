@@ -43,8 +43,8 @@ function ReviewForm({ itemId, onDone }: { itemId: string; onDone: () => void }) 
           ))}
         </div>
       </fieldset>
-      <Input label="Title (optional)" maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} error={fields.title} />
-      <Textarea label="What should others know? (optional)" maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} error={fields.body} />
+      <Input label="Title (optional)" placeholder="Sum it up in a few words" maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} error={fields.title} />
+      <Textarea label="What should others know? (optional)" placeholder="The colour, the feel, the drape" maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} error={fields.body} />
       {send.isError && <p role="alert" className="font-semibold text-danger">{messageOf(send.error)}</p>}
       <Button type="submit" busy={send.isPending}>Send review</Button>
     </form>

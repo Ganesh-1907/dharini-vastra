@@ -57,19 +57,19 @@ export function VariantsField({ form, stockOf, onStock }: { form: UseFormReturn<
                 <legend className="mb-2 flex items-center gap-2 font-semibold">
                   <span aria-hidden="true" className="size-4 rounded-full border border-edge" style={{ background: row?.colourHex }} />{title}
                 </legend>
-                <TextField control={control} name={`variants.${i}.colour`} label="Colour name" maxLength={40} onEdit={(now, before) => renamed(i, now, before)} />
+                <TextField control={control} name={`variants.${i}.colour`} label="Colour name" placeholder="e.g. Bridal red" maxLength={40} onEdit={(now, before) => renamed(i, now, before)} />
                 <SelectField control={control} name={`variants.${i}.colourFamily`} label="Colour family" options={FAMILY_OPTIONS} />
                 <div className="flex items-end gap-2">
-                  <TextField control={control} name={`variants.${i}.colourHex`} label="Colour code" maxLength={7} className="grow" />
+                  <TextField control={control} name={`variants.${i}.colourHex`} label="Colour code" placeholder="e.g. #8B1A2B" maxLength={7} className="grow" />
                   <input
                     type="color" aria-label={`Pick the colour for ${title}`} value={/^#[0-9a-fA-F]{6}$/.test(row?.colourHex ?? '') ? row?.colourHex : FAMILY_HEX.Red}
                     onChange={(e) => setValue(`variants.${i}.colourHex`, e.target.value.toUpperCase(), { shouldDirty: true, shouldValidate: true })}
                     className="h-11 w-11 shrink-0 self-start rounded-md border border-edge bg-surface p-1 mt-6 md:h-9"
                   />
                 </div>
-                <TextField control={control} name={`variants.${i}.size`} label="Size" maxLength={30} list="size-ideas" />
+                <TextField control={control} name={`variants.${i}.size`} label="Size" placeholder="e.g. Free size" maxLength={30} list="size-ideas" />
                 <SelectField control={control} name={`variants.${i}.stitching`} label="Stitching" options={STITCHING_OPTIONS} />
-                <TextField control={control} name={`variants.${i}.sku`} label="SKU" maxLength={60} hint={savedId ? undefined : 'Leave empty to create one.'} />
+                <TextField control={control} name={`variants.${i}.sku`} label="SKU" placeholder="e.g. DV-RED-01" maxLength={60} hint={savedId ? undefined : 'Leave empty to create one.'} />
                 {savedId ? (
                   <div>
                     <p className="mb-1 font-semibold">In stock</p>
@@ -78,7 +78,7 @@ export function VariantsField({ form, stockOf, onStock }: { form: UseFormReturn<
                       <Button onClick={() => setAdjusting({ id: savedId, name: title, stock: stockOf(savedId) })}>Adjust stock</Button>
                     </p>
                   </div>
-                ) : <NumberField control={control} name={`variants.${i}.stock`} label="Opening quantity" />}
+                ) : <NumberField control={control} name={`variants.${i}.stock`} label="Opening quantity" placeholder="10" />}
                 <div className="col-span-2 flex items-end md:col-span-1">
                   <Button look="quiet" icon="trash" disabled={fields.length === 1} onClick={() => void drop(i)}>Remove row</Button>
                 </div>

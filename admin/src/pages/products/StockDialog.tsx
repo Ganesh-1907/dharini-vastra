@@ -47,7 +47,7 @@ export function StockDialog({ item, start = 'add', onClose, onSaved }: { item: S
             </div>
           </fieldset>
           <Field label="Pieces" error={problem.amount} hint={after !== null && after >= 0 ? `Stock will be ${number(after)}.` : undefined}>
-            {(a) => <NumberBox {...a} value={amount} onChange={setAmount} autoFocus />}
+            {(a) => <NumberBox {...a} value={amount} onChange={setAmount} placeholder="10" autoFocus />}
           </Field>
         </>
       )}

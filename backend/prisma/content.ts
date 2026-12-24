@@ -4,8 +4,12 @@ type Block = Omit<Prisma.ContentBlockCreateManyInput, 'sortOrder'>;
 const photo = (name: string) => `/images/${name}-{w}.webp`;
 
 export const categories = [
-  { slug: 'sarees', name: 'Sarees', image: photo('category-sarees'), description: 'Silks for the wedding season and cottons for the working week.' },
-  { slug: 'half-sarees', name: 'Half sarees', image: photo('category-half-sarees'), description: 'Skirt, blouse and dhavani sets, stitched or ready for your tailor.' },
+  { slug: 'bridal-sarees', name: 'Bridal sarees', image: photo('cat-bridal'), description: 'Rich colours and wide borders for the wedding day.' },
+  { slug: 'silk-sarees', name: 'Silk sarees', image: photo('cat-silk'), description: 'Silks for festivals, functions and family photographs.' },
+  { slug: 'cotton-sarees', name: 'Cotton sarees', image: photo('cat-cotton'), description: 'Light sarees for work, travel and warm days.' },
+  { slug: 'handloom-sarees', name: 'Handloom sarees', image: photo('cat-handloom'), description: 'Regional weaves such as Ilkal, with their own borders and pallus.' },
+  { slug: 'fancy-sarees', name: 'Fancy sarees', image: photo('cat-fancy'), description: 'Georgette, organza and embroidered sarees for evenings out.' },
+  { slug: 'half-sarees', name: 'Half sarees', image: photo('cat-half'), description: 'Skirt, blouse and dhavani sets, stitched or ready for your tailor.' },
 ];
 export const fabrics = [
   { slug: 'kanchipuram', name: 'Kanchipuram', image: photo('fabric-kanchipuram'), description: 'Silk from Tamil Nadu, known for wide contrast borders that are often woven separately and joined to the body.' },
@@ -17,15 +21,15 @@ export const fabrics = [
   { slug: 'organza', name: 'Organza', image: photo('fabric-organza'), description: 'Sheer and crisp, so the pleats hold their shape.' },
 ];
 export const occasions = [
-  { slug: 'wedding', name: 'Wedding', image: photo('wear-wedding'), description: 'For the bride, her mother and everyone in the front row.' },
-  { slug: 'festival', name: 'Festival', image: photo('wear-festival'), description: 'Bright silks for puja mornings and long lunches.' },
-  { slug: 'party', name: 'Party', image: photo('wear-party'), description: 'Drapes that catch the evening light.' },
-  { slug: 'daily-wear', name: 'Daily wear', image: photo('wear-daily'), description: 'Easy cottons you can wear from morning to night.' },
+  { slug: 'wedding', name: 'Wedding', image: photo('drape-wedding'), description: 'For the bride, her mother and everyone in the front row.' },
+  { slug: 'festival', name: 'Festival', image: photo('drape-festival'), description: 'Bright silks for puja mornings and long lunches.' },
+  { slug: 'party', name: 'Party', image: photo('drape-party'), description: 'Drapes that catch the evening light.' },
+  { slug: 'daily-wear', name: 'Daily wear', image: photo('drape-daily'), description: 'Easy cottons you can wear from morning to night.' },
 ];
 
 export const blocks: Block[] = [
   { type: 'HERO', title: 'Wear the timeless elegance', subtitle: 'Sarees and half sarees for weddings, festivals and the days in between.', image: photo('hero-temple'), imageAlt: 'Woman in a wine red silk saree with gold motifs, seated in a lamp-lit temple hall', focusX: 85, linkLabel: 'Explore the collection', linkHref: '/shop' },
-  { type: 'HERO', title: 'Dressed for the front row', subtitle: 'Rich colour and worked borders that stay with you all evening.', image: photo('hero-pearl'), imageAlt: 'Woman in a burgundy outfit with pearl and gold embroidery beside red flowers', focusX: 74, linkLabel: 'Shop party wear', linkHref: '/shop?occasion=party' },
+  { type: 'HERO', title: 'Dressed for the front row', subtitle: 'Rich colour and worked borders that stay with you all evening.', image: photo('hero-palace'), imageAlt: 'Woman in an emerald green silk saree with a wide gold border, seated in a lamp-lit palace hall', focusX: 79, linkLabel: 'Shop party wear', linkHref: '/shop?occasion=party' },
   { type: 'BANNER', title: 'Gifts for someone who loves silk', subtitle: 'Sarees and half sarees for weddings and festivals.', image: photo('banner-gift'), imageAlt: 'Gift box tied with a burgundy ribbon among roses', focusX: 88, linkLabel: 'Shop wedding sarees', linkHref: '/shop?occasion=wedding' },
   { type: 'LOOKBOOK', title: 'Evening', subtitle: 'Dark cloth and silver thread need very little jewellery.', image: photo('look-black'), imageAlt: 'Woman in black with silver embroidery', focusX: 50 },
   { type: 'LOOKBOOK', title: 'Drape', subtitle: 'Check the back too. It is what the room sees.', image: photo('look-back'), imageAlt: 'Back view of a woman in wine red with a ribbon in her hair', focusX: 50 },

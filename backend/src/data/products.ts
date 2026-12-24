@@ -22,7 +22,7 @@ export function toCard(p: CardRow): z.input<typeof ProductCard> {
 export const toGroup = (g: z.input<typeof Group>) => g;
 
 export interface ProductFilter {
-  category: string[]; fabric: string[]; occasion: string[]; colour: string[]; minPaise?: number; maxPaise?: number; inStock?: boolean; q?: string; featured?: boolean; newArrival?: boolean;
+  category: string[]; fabric: string[]; occasion: string[]; colour: string[]; minPaise?: number; maxPaise?: number; inStock?: boolean; q?: string; featured?: boolean; newArrival?: boolean; trending?: boolean;
 }
 export function whereProducts(f: ProductFilter): Prisma.ProductWhereInput {
   const and: Prisma.ProductWhereInput[] = [];
@@ -42,11 +42,20 @@ export function whereProducts(f: ProductFilter): Prisma.ProductWhereInput {
     status: 'PUBLISHED', category: { active: true, ...(f.category.length && { slug: { in: f.category } }) },
     ...(f.fabric.length && { fabric: { slug: { in: f.fabric } } }), ...(f.occasion.length && { occasions: { some: { slug: { in: f.occasion } } } }),
     ...((f.minPaise !== undefined || f.maxPaise !== undefined) && { pricePaise: { gte: f.minPaise, lte: f.maxPaise } }),
-    ...(f.featured && { featured: true }), ...(f.newArrival && { newArrival: true }), AND: and,
+    ...(f.featured && { featured: true }), ...(f.newArrival && { newArrival: true }), ...(f.trending && { trending: true }), AND: and,
   };
 }
 export const cards = async (args: { where: Prisma.ProductWhereInput; orderBy?: Prisma.ProductOrderByWithRelationInput[]; skip?: number; take?: number }) =>
   (await db.product.findMany({ ...args, include: cardInclude })).map(toCard);
+
+/** The home page sections the owner fills by hand: each is a mark on the product and a place in the row. */
+export const SHELVES = {
+  'new-arrivals': { mark: 'newArrival', place: 'newArrivalOrder' }, trending: { mark: 'trending', place: 'trendingOrder' }, collection: { mark: 'featured', place: 'featuredOrder' },
+} as const;
+export type ShelfKey = keyof typeof SHELVES;
+export const shelfOrder = (key: ShelfKey): Prisma.ProductOrderByWithRelationInput[] => [{ [SHELVES[key].place]: 'asc' }, { publishedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }];
+export const shelfCards = (key: ShelfKey) =>
+  cards({ where: whereProducts({ category: [], fabric: [], occasion: [], colour: [], [SHELVES[key].mark]: true }), orderBy: shelfOrder(key), take: 8 });
 
 /** Best sellers come only from real orders, and stay hidden until there are enough of them. */
 export async function bestSellers(minOrders: number) {

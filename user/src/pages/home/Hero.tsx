@@ -28,7 +28,7 @@ export function Hero({ slides: fromStore }: { slides: Slide[] | undefined }) {
       <Cloth key={s.image} image={s.image} alt={s.imageAlt} name={s.title} focusX={s.focusX} sizes="(max-width: 767px) 200vw, 100vw" eager={at === 0} className="absolute inset-0 -z-20" />
       <div aria-hidden="true" className="hero-shade absolute inset-0 -z-10" />
       <div className="container-page pb-8 md:pt-20 md:pb-0">
-        <div className="max-w-[620px] md:max-w-[46%]">
+        <div className="max-w-[620px] max-md:pr-12 md:max-w-[46%]">
           <div aria-hidden="true" className="hidden items-center gap-3 text-soft-gold md:flex"><span className="h-px w-40 bg-current" /><Lotus line className="w-9" /></div>
           <h1 className="text-hero md:mt-4">{s.title}</h1>
           {s.subtitle && <p className="mt-4 max-w-md text-[17px] lg:text-xl lg:leading-relaxed">{s.subtitle}</p>}

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { db, isUniqueViolation, ProductStatus, type Prisma } from '../db.js';
+import { shelfOrder, SHELVES, type ShelfKey } from '../data/products.js';
 import { badRequest, conflict, notFound } from '../lib/errors.js';
 import { slugify } from '../lib/format.js';
 import { fileRoute, route, z } from '../lib/route.js';
@@ -12,6 +13,10 @@ import { getSetting } from '../services/settings.js';
 
 export const adminProducts = Router();
 const tag = 'Admin products';
+const rowInclude = { category: true, fabric: true, images: { orderBy: { sortOrder: 'asc' }, take: 1 }, variants: { where: { active: true } } } satisfies Prisma.ProductInclude;
+const toRow = (p: Prisma.ProductGetPayload<{ include: typeof rowInclude }>) => ({
+  ...p, category: p.category.name, fabric: p.fabric.name, image: p.images[0]?.url ?? null, stock: p.variants.reduce((a, v) => a + v.stock, 0), variantCount: p.variants.length,
+});
 const get = async (id: string) => {
   const p = await db.product.findUnique({ where: { id }, include: { ...adminProductInclude, variants: { where: { active: true }, orderBy: { sortOrder: 'asc' } } } });
   if (!p) throw notFound('This product');
@@ -28,13 +33,10 @@ route(adminProducts, {
     ...(q.q && { OR: [{ name: has }, { variants: { some: { sku: has } } }, { fabric: { name: has } }] }),
   };
   const [rows, total, sampleCount] = await Promise.all([
-    db.product.findMany({ where, include: { category: true, fabric: true, images: { orderBy: { sortOrder: 'asc' }, take: 1 }, variants: { where: { active: true } } }, orderBy: { updatedAt: 'desc' }, ...slice(q) }),
+    db.product.findMany({ where, include: rowInclude, orderBy: { updatedAt: 'desc' }, ...slice(q) }),
     db.product.count({ where }), db.product.count({ where: { isSample: true, status: { not: 'ARCHIVED' } } }),
   ]);
-  return {
-    total, sampleCount, page: q.page, pageSize: q.pageSize,
-    items: rows.map((p) => ({ ...p, category: p.category.name, fabric: p.fabric.name, image: p.images[0]?.url ?? null, stock: p.variants.reduce((a, v) => a + v.stock, 0), variantCount: p.variants.length })),
-  };
+  return { total, sampleCount, page: q.page, pageSize: q.pageSize, items: rows.map(toRow) };
 });
 fileRoute(adminProducts, { path: '/admin/products/export.csv', tag, summary: 'Download all products as CSV', auth: 'staff', contentType: 'text/csv' }, async () => ({ filename: 'dharini-products.csv', data: await exportProducts() }));
 route(adminProducts, {
@@ -48,7 +50,7 @@ route(adminProducts, {
 });
 route(adminProducts, {
   method: 'post', path: '/admin/products/bulk', tag, summary: 'Change many products at once', auth: 'staff',
-  body: z.object({ ids: z.array(Id).min(1).max(200), action: z.enum(['publish', 'unpublish', 'feature', 'unfeature', 'new', 'not-new', 'delete', 'price-percent']), percent: z.number().min(-90).max(500).optional() }),
+  body: z.object({ ids: z.array(Id).min(1).max(200), action: z.enum(['publish', 'unpublish', 'feature', 'unfeature', 'new', 'not-new', 'trend', 'untrend', 'delete', 'price-percent']), percent: z.number().min(-90).max(500).optional() }),
   response: z.object({ changed: z.number(), message: z.string() }),
 }, async ({ admin, body, req }) => {
   const where = { id: { in: body.ids } };
@@ -71,7 +73,7 @@ route(adminProducts, {
       if (bare) throw badRequest(`${bare.name} has no photo yet. Add one before publishing.`, 'photo_required');
       await db.product.updateMany({ where: { ...where, publishedAt: null }, data: { publishedAt: new Date() } });
     }
-    const data = ({ publish: { status: 'PUBLISHED' }, unpublish: { status: 'DRAFT' }, feature: { featured: true }, unfeature: { featured: false }, new: { newArrival: true }, 'not-new': { newArrival: false } } as const)[body.action];
+    const data = ({ publish: { status: 'PUBLISHED' }, unpublish: { status: 'DRAFT' }, feature: { featured: true }, unfeature: { featured: false, featuredOrder: 0 }, new: { newArrival: true }, 'not-new': { newArrival: false, newArrivalOrder: 0 }, trend: { trending: true }, untrend: { trending: false, trendingOrder: 0 } } as const)[body.action];
     changed = (await db.product.updateMany({ where, data })).count;
     message = `${changed} products updated`;
   }
@@ -105,6 +107,25 @@ route(adminProducts, { method: 'delete', path: '/admin/products/:id', tag, summa
   const r = await removeProducts([params.id]);
   await audit(admin, req, r.archived ? 'Archived product' : 'Deleted product', 'Product', params.id, { name: p.name });
   return r;
+});
+
+// Home page sections
+const ShelfParams = z.object({ shelf: z.enum(Object.keys(SHELVES) as [ShelfKey, ...ShelfKey[]]) });
+const shelf = async (key: ShelfKey) => (await db.product.findMany({ where: { [SHELVES[key].mark]: true, status: { not: 'ARCHIVED' } }, include: rowInclude, orderBy: shelfOrder(key) })).map(toRow);
+route(adminProducts, { method: 'get', path: '/admin/home/:shelf', tag, summary: 'Products in one home page section, in order', auth: 'staff', params: ShelfParams, response: z.array(AdminProductRow) }, ({ params }) => shelf(params.shelf));
+route(adminProducts, {
+  method: 'put', path: '/admin/home/:shelf', tag, summary: 'Choose and order the products in one home page section', auth: 'staff', params: ShelfParams,
+  body: z.object({ ids: z.array(Id).max(60, 'Choose up to 60 products.') }), response: z.array(AdminProductRow),
+}, async ({ admin, params, body, req }) => {
+  const { mark, place } = SHELVES[params.shelf];
+  const ids = [...new Set(body.ids)];
+  if ((await db.product.count({ where: { id: { in: ids }, status: { not: 'ARCHIVED' } } })) !== ids.length) throw notFound('One of these products');
+  await db.$transaction([
+    db.product.updateMany({ where: { [mark]: true, id: { notIn: ids } }, data: { [mark]: false, [place]: 0 } }),
+    ...ids.map((id, i) => db.product.updateMany({ where: { id }, data: { [mark]: true, [place]: i + 1 } })),
+  ]);
+  await audit(admin, req, `Changed the ${params.shelf} section`, 'Product', '', { ids });
+  return shelf(params.shelf);
 });
 
 // Uploads

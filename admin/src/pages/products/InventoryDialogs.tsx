@@ -28,7 +28,7 @@ export function LevelDialog({ item, onClose }: Props) {
     <FormDialog title="Low-stock level" submit="Save level" onClose={onClose} onSubmit={submit} busy={save.isPending} error={save.error}>
       <p><strong>{item.name}</strong><br />{variantName(item)}</p>
       <Field label="Warn when stock is at or below" error={problem} hint={`Leave empty to use the store's usual level${item.customThreshold === null ? `, which is ${number(item.threshold)}` : ''}.`}>
-        {(a) => <NumberBox {...a} suffix="left" value={level} onChange={setLevel} autoFocus />}
+        {(a) => <NumberBox {...a} suffix="left" value={level} onChange={setLevel} placeholder="3" autoFocus />}
       </Field>
     </FormDialog>
   );

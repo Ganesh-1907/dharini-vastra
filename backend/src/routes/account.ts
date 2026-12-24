@@ -11,7 +11,7 @@ import { ProductCard } from '../schemas/catalogue.js';
 import { Id, identifier, IdParams, newPassword, Ok, ok, otpCode, paged, PageQuery, slice, text, When } from '../schemas/common.js';
 import { Address, AddressInput } from '../schemas/orders.js';
 import { releaseReservation } from '../services/orders.js';
-import { sendOtp, verifyOtp } from '../services/otp.js';
+import { assertSms, sendOtp, verifyOtp } from '../services/otp.js';
 
 export const account = Router();
 const auth = 'Account';
@@ -20,7 +20,7 @@ export const Profile = z.object({ id: Id, name: z.string(), email: z.string().nu
 export const SessionBody = z.object({ accessToken: z.string(), refreshToken: z.string().nullable() }).openapi('Session');
 const Login = SessionBody.extend({ user: Profile }).openapi('LoginResult');
 /** testCode is filled only when messages are not really being sent, in development. */
-const CodeSent = z.object({ sentTo: z.string(), testCode: z.string().nullable() }).openapi('CodeSent');
+export const CodeSent = z.object({ sentTo: z.string(), testCode: z.string().nullable() }).openapi('CodeSent');
 
 /** The mobile app keeps its refresh token in the device keychain; browsers get an httpOnly cookie. */
 export const isNative = (req: Request) => req.headers['x-client'] === 'native';
@@ -40,7 +40,7 @@ export const clearSession = (realm: Realm, res: Response) => res.clearCookie(coo
 
 const isEmail = (s: string) => s.includes('@');
 const by = (id: string) => (isEmail(id) ? { email: id } : { phone: id });
-const mask = (id: string) => (isEmail(id) ? id.replace(/^(.{2}).*(@.*)$/, '$1•••$2') : `••••• ${id.slice(-4)}`);
+export const mask = (id: string) => (isEmail(id) ? id.replace(/^(.{2}).*(@.*)$/, '$1•••$2') : `••••• ${id.slice(-4)}`);
 const verifiedField = (id: string) => (isEmail(id) ? { emailVerified: true } : { phoneVerified: true });
 // Hashing something for unknown accounts keeps the response time the same, so accounts cannot be guessed.
 const decoy = argon2.hash('not-a-real-password');
@@ -49,6 +49,7 @@ route(account, {
   method: 'post', path: '/auth/register', tag: auth, summary: 'Create an account and send a code', auth: 'public', before: [otpLimiter],
   body: z.object({ name: text(80, 'Enter your name.'), identifier, password: newPassword }), response: CodeSent,
 }, async ({ body }) => {
+  if (!isEmail(body.identifier)) assertSms();
   const existing = await db.user.findUnique({ where: by(body.identifier) });
   const verified = existing && (isEmail(body.identifier) ? existing.emailVerified : existing.phoneVerified);
   if (verified) throw conflict(`An account with this ${isEmail(body.identifier) ? 'email' : 'mobile number'} already exists. Please log in.`, 'account_exists');

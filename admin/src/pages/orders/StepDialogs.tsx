@@ -35,13 +35,13 @@ export function StepDialog({ order, step, onClose }: { order: Order; step: Step;
       <p>{order.customer.name} will be told about this. Steps cannot be taken back.</p>
       {shipping && (
         <>
-          <TextField control={form.control} name="courierName" label="Courier" maxLength={80} list="couriers" />
+          <TextField control={form.control} name="courierName" label="Courier" placeholder="For example: India Post" maxLength={80} list="couriers" />
           <datalist id="couriers">{['India Post', 'DTDC', 'Delhivery', 'Blue Dart', 'Professional Couriers', 'Ekart', 'Xpressbees'].map((c) => <option key={c} value={c} />)}</datalist>
-          <TextField control={form.control} name="trackingNumber" label="Tracking number" maxLength={80} />
+          <TextField control={form.control} name="trackingNumber" label="Tracking number" placeholder="The number on the courier receipt" maxLength={80} />
           <TextField control={form.control} name="trackingUrl" label="Tracking link (optional)" type="url" placeholder="https://" />
         </>
       )}
-      <TextField control={form.control} name="note" label="Note (optional)" hint="The customer sees this on the order timeline." maxLength={300} />
+      <TextField control={form.control} name="note" label="Note (optional)" placeholder="For example: packed with care, leaving tomorrow" hint="The customer sees this on the order timeline." maxLength={300} />
     </FormDialog>
   );
 }
@@ -57,8 +57,8 @@ export function CourierDialog({ order, onClose }: { order: Order; onClose: () =>
   return (
     <FormDialog title="Correct courier details" submit="Save details" onClose={onClose} onSubmit={() => void submit()} busy={save.isPending} error={save.error}>
       <p>The customer sees the new details on the tracking page. No message is sent.</p>
-      <TextField control={form.control} name="courierName" label="Courier" maxLength={80} />
-      <TextField control={form.control} name="trackingNumber" label="Tracking number" maxLength={80} />
+      <TextField control={form.control} name="courierName" label="Courier" placeholder="For example: India Post" maxLength={80} />
+      <TextField control={form.control} name="trackingNumber" label="Tracking number" placeholder="The number on the courier receipt" maxLength={80} />
       <TextField control={form.control} name="trackingUrl" label="Tracking link (optional)" type="url" placeholder="https://" />
     </FormDialog>
   );
@@ -76,7 +76,7 @@ export function CancelDialog({ order, onClose }: { order: Order; onClose: () => 
   return (
     <FormDialog title={`Cancel ${order.number}?`} submit="Cancel the order" danger onClose={onClose} onSubmit={submit} busy={cancel.isPending} error={cancel.error}>
       <p>The pieces go back into stock and the customer is told. {online && 'What they paid online is refunded in full straight away. '}This cannot be undone.</p>
-      <Field label="Reason" error={problem} hint="The customer can see this.">{(a) => <input {...a} className="control" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />}</Field>
+      <Field label="Reason" error={problem} hint="The customer can see this.">{(a) => <input {...a} placeholder="For example: this piece is no longer available" className="control" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />}</Field>
     </FormDialog>
   );
 }

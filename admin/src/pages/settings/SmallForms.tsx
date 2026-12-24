@@ -12,7 +12,7 @@ export function ReturnsForm({ value }: { value: Settings['returns'] }) {
   return (
     <SettingsFrame {...frame}>
       <Section title="Returns and exchanges" note="If you change this, check that the returns page under Store content says the same.">
-        <div className="max-w-xs"><NumberField control={control} name="windowDays" label="Time to ask for a return" suffix="days" hint="Counted from delivery. Enter 0 to accept no returns." /></div>
+        <div className="max-w-xs"><NumberField control={control} name="windowDays" label="Time to ask for a return" placeholder="7" suffix="days" hint="Counted from delivery. Enter 0 to accept no returns." /></div>
         <CheckField control={control} name="exchangeEnabled" label="Offer exchanges too" />
       </Section>
     </SettingsFrame>
@@ -27,8 +27,8 @@ export function InventoryForm({ value }: { value: Settings['inventory'] }) {
     <SettingsFrame {...frame}>
       <Section title="Low stock">
         <div className="grid gap-4 sm:grid-cols-2">
-          <NumberField control={control} name="lowStockThreshold" label="Call it low at" suffix="left" hint="For items without their own limit." />
-          <TextField control={control} name="alertEmail" type="email" label="Send low stock emails to" hint="Leave empty for no emails." />
+          <NumberField control={control} name="lowStockThreshold" label="Call it low at" placeholder="3" suffix="left" hint="For items without their own limit." />
+          <TextField control={control} name="alertEmail" type="email" label="Send low stock emails to" placeholder="name@example.com" hint="Leave empty for no emails." />
         </div>
       </Section>
     </SettingsFrame>
@@ -42,7 +42,7 @@ export function HomeForm({ value }: { value: Settings['home'] }) {
   return (
     <SettingsFrame {...frame}>
       <Section title="Best sellers" note="This part of the home page uses real orders, so it stays hidden until there are enough.">
-        <div className="max-w-xs"><NumberField control={control} name="bestSellerMinOrders" label="Show it after" suffix="orders" /></div>
+        <div className="max-w-xs"><NumberField control={control} name="bestSellerMinOrders" label="Show it after" placeholder="5" suffix="orders" /></div>
       </Section>
     </SettingsFrame>
   );

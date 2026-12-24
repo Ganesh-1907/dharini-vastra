@@ -23,7 +23,7 @@ export function DeliveryCheck({ amountPaise }: { amountPaise: number }) {
     <form noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); check.mutate(pin); }} aria-labelledby={id}>
       <h2 id={id} className="mb-3 text-h3">Delivery to you</h2>
       <div className="grid max-w-sm grid-cols-[1fr_auto] items-start gap-2">
-        <Input label="PIN code" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); check.reset(); }} error={check.isError ? messageOf(check.error) : undefined} />
+        <Input label="PIN code" placeholder="560001" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); check.reset(); }} error={check.isError ? messageOf(check.error) : undefined} />
         <Button type="submit" look="outline" className="mt-[30px] px-5" busy={check.isPending}>Check</Button>
       </div>
       <div role="status" className="mt-3 text-[15px]">
@@ -47,7 +47,7 @@ export function NotifyMe({ variantId, choice }: { variantId: string; choice: str
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); ask.mutate(); }}>
       <p className="mb-3">Leave your email or mobile number and we will tell you when it is back.</p>
-      <Input label="Email or mobile number" autoComplete="email" value={contact} onChange={(e) => { setContact(e.target.value); ask.reset(); }} error={error} />
+      <Input label="Email or mobile number" placeholder="you@example.com or 98765 43210" autoComplete="email" value={contact} onChange={(e) => { setContact(e.target.value); ask.reset(); }} error={error} />
       <Button type="submit" className="mt-3 w-full" busy={ask.isPending}>Notify me</Button>
     </form>
   );
