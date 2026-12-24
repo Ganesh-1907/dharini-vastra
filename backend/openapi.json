@@ -3525,6 +3525,12 @@
             "items": {
               "$ref": "#/components/schemas/ProductCard"
             }
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicReview"
+            }
           }
         },
         "required": [
@@ -3533,7 +3539,8 @@
           "lookbook",
           "story",
           "newArrivals",
-          "bestSellers"
+          "bestSellers",
+          "reviews"
         ]
       },
       "ContentBlock": {
@@ -3599,6 +3606,39 @@
           "focusX",
           "linkLabel",
           "linkHref"
+        ]
+      },
+      "PublicReview": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "rating",
+          "title",
+          "body",
+          "createdAt"
         ]
       },
       "InfoPage": {
@@ -3948,39 +3988,6 @@
           "stitching",
           "stock",
           "lowStock"
-        ]
-      },
-      "PublicReview": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "rating": {
-            "type": "number"
-          },
-          "title": {
-            "type": "string"
-          },
-          "body": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "rating",
-          "title",
-          "body",
-          "createdAt"
         ]
       },
       "Delivery": {

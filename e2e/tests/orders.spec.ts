@@ -3,7 +3,7 @@ import { CUSTOMER } from '../env.ts';
 import { api, customerToken, enterTestCode, logInCustomer, ownerToken, ownerWindow, quickOrder, stockOf, toPayment } from './actions.ts';
 import { admin, adminPaths, shop, shopPaths } from './selectors.ts';
 
-const SAREE = 'sample-weekday-cotton';
+const SAREE = 'weekday-cotton';
 
 test('guest tracks an order with its number, mobile number and code', async ({ page, request }) => {
   const order = await quickOrder(request, SAREE);
@@ -19,9 +19,9 @@ test('guest tracks an order with its number, mobile number and code', async ({ p
 
 test('customer uses a coupon, pays cash on delivery, then cancels', async ({ page, request }) => {
   const token = await customerToken(request);
-  const { variants } = await api(request, 'get', '/products/sample-crepe-silk');
+  const { variants } = await api(request, 'get', '/products/crepe-silk');
   const variant = variants.find((v: { stock: number }) => v.stock > 1);
-  const before = await stockOf(request, 'sample-crepe-silk');
+  const before = await stockOf(request, 'crepe-silk');
   await api(request, 'post', '/cart/items', token, { variantId: variant.id });
 
   await logInCustomer(page);
@@ -38,7 +38,7 @@ test('customer uses a coupon, pays cash on delivery, then cancels', async ({ pag
   await s.payCash.check();
   await s.placeOrder.click();
   await expect(s.orderNumber).toBeVisible();
-  expect(await stockOf(request, 'sample-crepe-silk')).toBe(before - 1);
+  expect(await stockOf(request, 'crepe-silk')).toBe(before - 1);
 
   const [latest] = (await api(request, 'get', '/orders', token)).items;
   await page.goto(shopPaths.order(latest.id));
@@ -46,7 +46,7 @@ test('customer uses a coupon, pays cash on delivery, then cancels', async ({ pag
   await s.reason.selectOption({ index: 1 });
   await s.confirmCancel.click();
   await expect(s.status(/cancelled/i)).toBeVisible();
-  await expect.poll(() => stockOf(request, 'sample-crepe-silk')).toBe(before);
+  await expect.poll(() => stockOf(request, 'crepe-silk')).toBe(before);
 });
 
 test('customer returns a delivered saree and the owner refunds it', async ({ page, browser, request }) => {

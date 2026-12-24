@@ -43,7 +43,7 @@ export const router = createBrowserRouter([{
     { path: '/account', element: mine(<Account />) }, { path: '/account/profile', element: mine(<Profile />) }, { path: '/account/addresses', element: mine(<Addresses />) }, { path: '/account/notifications', element: mine(<Notifications />) },
     { path: '/account/orders', element: mine(<Orders />) }, { path: '/account/orders/:id', element: mine(<Order />) },
     { path: '/contact', element: <Contact /> },
-    // about, faq, saree-care, shipping, returns, privacy, terms and photo-credits all come from the admin panel. Unknown addresses show the 404 page.
+    // about, faq, saree-care, shipping, returns, privacy, and terms all come from the admin panel. Unknown addresses show the 404 page.
     { path: '/:slug', element: <InfoPage /> }, { path: '*', element: <NotFound /> },
   ],
 }]);

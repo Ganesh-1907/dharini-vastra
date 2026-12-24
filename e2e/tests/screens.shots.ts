@@ -7,7 +7,7 @@ import { adminPaths, shopPaths } from './selectors.ts';
 /** Saves the main screens at phone and desktop widths in both themes to e2e/screenshots. */
 const sizes = [{ width: 360, height: 780 }, { width: 1440, height: 900 }];
 const themes = ['light', 'dark'] as const;
-const PRODUCT = 'sample-temple-border-silk';
+const PRODUCT = 'temple-border-silk';
 
 /** Scrolls once so lazy pictures load and scroll reveals finish. */
 async function settle(page: Page) {
@@ -37,10 +37,11 @@ for (const size of sizes) {
     const label = `${size.width}-${theme}`;
     test(`shop screens ${label}`, async ({ browser, request }) => {
       test.setTimeout(180_000);
-      const order = await quickOrder(request, 'sample-weekday-cotton');
+      const order = await quickOrder(request, 'weekday-cotton');
       const { variants } = await api(request, 'get', `/products/${PRODUCT}`);
       await api(request, 'post', '/cart/items', await customerToken(request), { variantId: variants[0].id });
       const context = await browser.newContext({ viewport: size, colorScheme: theme, reducedMotion: 'reduce', locale: 'en-IN' });
+      await context.addInitScript((t) => localStorage.setItem('dv-theme', t), theme);
       const page = await context.newPage();
       await shoot(page, 'shop', SHOP, {
         home: shopPaths.home, shop: shopPaths.shop, product: shopPaths.product(PRODUCT), login: shopPaths.login, register: shopPaths.register, track: shopPaths.track, care: shopPaths.page('saree-care'), missing: '/no-such-page/here',
@@ -57,7 +58,7 @@ for (const size of sizes) {
 
     test(`admin screens ${label}`, async ({ browser, request }) => {
       test.setTimeout(180_000);
-      const order = await quickOrder(request, 'sample-weekday-cotton');
+      const order = await quickOrder(request, 'weekday-cotton');
       const context = await browser.newContext({ viewport: size, colorScheme: theme, reducedMotion: 'reduce', locale: 'en-IN' });
       const page = await context.newPage();
       await shoot(page, 'admin', ADMIN, { login: adminPaths.login }, label);

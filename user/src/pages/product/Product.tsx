@@ -49,7 +49,7 @@ function useChoice(p: Detail, wanted: string | null) {
 
 function View({ product: p, wanted }: { product: Detail; wanted: string | null }) {
   const navigate = useNavigate();
-  const { toast, fly } = useUi();
+  const { toast } = useUi();
   const { add, lines } = useCart();
   const { pick, setPick, kinds, kind, options, variant } = useChoice(p, wanted);
   const [wish, setWish] = useState(1);
@@ -81,7 +81,7 @@ function View({ product: p, wanted }: { product: Detail; wanted: string | null }
   const put = async (then: 'stay' | 'checkout') => {
     if (!variant) {
       setNeedSize(true);
-      sizes.current?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      sizes.current?.scrollIntoView({ block: 'center', behavior: 'auto' });
       sizes.current?.querySelector('input')?.focus({ preventScroll: true });
       return;
     }
@@ -90,8 +90,6 @@ function View({ product: p, wanted }: { product: Detail; wanted: string | null }
     const more = then === 'checkout' ? quantity - inCart : quantity;
     if (more > 0) { try { await add.mutateAsync({ variantId: variant.id, quantity: more }); } catch { return; /* the cart hook has already said why */ } }
     if (then === 'checkout') return void navigate('/checkout');
-    const picture = shots[0]?.url;
-    if (picture && frame.current) fly(picture, frame.current.getBoundingClientRect());
     toast('Added to your cart.', { action: { label: 'View cart', to: '/cart' } });
   };
   const send = async () => {

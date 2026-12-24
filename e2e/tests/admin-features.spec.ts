@@ -113,7 +113,7 @@ test('products and stock: search, duplicate, CSV out and in, adjust', async () =
 });
 
 test('orders: print, correct the courier, add a note, block and unblock the customer', async ({ request }) => {
-  const order = await quickOrder(request, 'sample-weekday-cotton');
+  const order = await quickOrder(request, 'weekday-cotton');
   const t = await ownerToken(request);
   for (const status of ['CONFIRMED', 'PACKED', 'SHIPPED']) await api(request, 'post', `/admin/orders/${order.id}/status`, t, { status, courierName: 'Wrong', trackingNumber: 'X' });
   await p.goto(`/orders/${order.id}`);

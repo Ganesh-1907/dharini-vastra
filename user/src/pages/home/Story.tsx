@@ -1,44 +1,49 @@
-import { motion } from 'framer-motion';
-import { useState } from 'react';
 import type { Schemas } from '@/api/client';
-import { ZariLine } from '@/components/ornament';
-import { useMedia } from './hooks';
+import { LotusStem, Title, Lotus } from '@/components/ornament';
+import { Icon, LinkButton, Stars } from '@/components/ui';
+import { Promises } from './Closing';
 import { Cloth } from './parts';
 
-/** The picture stays in place while the text moves past and changes it. */
-export function Story({ blocks }: { blocks: Schemas['ContentBlock'][] | undefined }) {
-  const wide = useMedia('(min-width: 1024px)');
-  const [active, setActive] = useState(0);
-  if (!blocks?.length) return null;
-  const on = Math.min(active, blocks.length - 1);
+/** Silk under a temple arch, a few words about the store, and what we promise. */
+export function Heritage({ site }: { site: Schemas['Site'] | undefined }) {
   return (
-    <section aria-label="The story of the weave" className="bg-sunken">
-      <ZariLine />
-      <div className="container-page pt-16 md:pt-24"><h2 className="max-w-3xl text-h1">The story of the weave</h2></div>
-      {wide ? (
-        <div className="container-page grid grid-cols-12 gap-x-6 pb-16">
-          <div className="col-span-7"><div className="sticky top-0 flex h-screen items-center pt-16">
-            <div className="relative aspect-[4/3] w-full overflow-hidden">
-              {blocks.map((b, i) => (
-                <motion.div key={b.id} aria-hidden={i !== on} className="absolute inset-0" initial={false} animate={{ opacity: i <= on ? 1 : 0, scale: i === on ? 1 : 1.06 }} transition={{ duration: 0.8 }}>
-                  <Cloth image={b.image} alt={i === on ? b.imageAlt : ''} name={b.title} focusX={b.focusX} sizes="58vw" />
-                </motion.div>
-              ))}
-            </div>
-          </div></div>
-          <ol className="col-span-4 col-start-9">
-            {blocks.map((b, i) => (
-              <motion.li key={b.id} onViewportEnter={() => setActive(i)} viewport={{ margin: '-49% 0px -49% 0px' }} className={`flex min-h-[80vh] flex-col justify-center transition-opacity duration-500 ${i === 0 ? '-mt-[10vh]' : ''}`}>
-                <h3 className="text-h2">{b.title}</h3><p className="mt-4 text-lg">{b.subtitle}</p>
-              </motion.li>
-            ))}
-          </ol>
+    <section aria-labelledby="home-heritage" className="container-page grid items-center gap-10 py-12 md:grid-cols-2 lg:grid-cols-[380px_1fr_320px] lg:gap-14 lg:py-16">
+      <div className="relative mx-auto w-full max-w-[380px] px-12">
+        <LotusStem className="absolute bottom-0 -left-1 w-24 -scale-x-100 text-gold" /><LotusStem className="absolute -right-1 bottom-0 w-20 text-gold" />
+        <div className="relative aspect-[163/170]">
+          <svg viewBox="-3 -4 106 109" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
+            <defs><clipPath id="temple-arch"><path d="M0 105V34C0 25 6 20 15 20C17 10 28 11 36 7.500C43 5 47 3 50 0C53 3 57 5 64 7.500C72 11 83 10 85 20C94 20 100 25 100 34V105Z" /></clipPath></defs>
+            <image href="/images/cloth-800.webp" x="-8" y="-14" width="116" height="122" preserveAspectRatio="xMidYMax slice" clipPath="url(#temple-arch)" />
+            <path d="M0 105V34C0 25 6 20 15 20C17 10 28 11 36 7.500C43 5 47 3 50 0C53 3 57 5 64 7.500C72 11 83 10 85 20C94 20 100 25 100 34V105Z" fill="none" stroke="var(--c-gold)" strokeWidth="1.4" />
+          </svg>
         </div>
-      ) : (
-        <ol className="container-page grid gap-14 pt-8 pb-16 md:pb-24">
-          {blocks.map((b) => <li key={b.id}><div className="aspect-[4/3] overflow-hidden"><Cloth image={b.image} alt={b.imageAlt} name={b.title} focusX={b.focusX} sizes="100vw" /></div><h3 className="mt-5">{b.title}</h3><p className="mt-2 max-w-xl">{b.subtitle}</p></li>)}
-        </ol>
-      )}
+      </div>
+      <div>
+        <Lotus line className="w-9 text-gold" />
+        <h2 id="home-heritage" className="mt-2">About our store</h2>
+        <p className="mt-4 max-w-lg leading-relaxed">Dharini Vastra keeps to two things, sarees and half sarees, so every piece can be looked at properly before it goes on the site.</p>
+        <LinkButton to="/about" look="outline" className="mt-6">Know more<Icon name="arrow" className="size-4" /></LinkButton>
+      </div>
+      <Promises site={site} />
     </section>
+  );
+}
+const card = 'flex gap-4 rounded-lg bg-on-deep/12 p-5';
+/** Real reviews that the owner has approved. Until there are some, how the cloth is made. */
+export function Voices({ reviews, blocks }: { reviews: Schemas['Home']['reviews'] | undefined; blocks: Schemas['ContentBlock'][] | undefined }) {
+  if (!reviews?.length && !blocks?.length) return null;
+  return (
+    <section aria-label={reviews?.length ? 'What our customers say' : 'The story of the weave'} className="bg-deep text-on-deep"><div className="container-page py-12 lg:py-14">
+      {reviews?.length ? <><Title>What our customers say</Title>
+        <ul className="mt-8 grid gap-5 lg:grid-cols-3">{reviews.map((r) => <li key={r.id} className={card}>
+          <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full border border-soft-gold font-display text-2xl text-soft-gold">{r.name.charAt(0).toUpperCase()}</span>
+          <div><p className="text-[15px]">{r.body || r.title}</p><p className="mt-2 font-display text-soft-gold">{r.name}</p><Stars value={r.rating} /></div>
+        </li>)}</ul></>
+        : <><Title>The story of the weave</Title>
+          <ul className="mt-8 grid gap-5 md:grid-cols-2">{blocks!.map((b) => <li key={b.id} className={card}>
+            <span className="size-16 shrink-0 overflow-hidden rounded-full border border-soft-gold"><Cloth image={b.image} name={b.title} sizes="64px" /></span>
+            <div><h3 className="text-lg text-soft-gold">{b.title}</h3><p className="mt-1 text-[15px]">{b.subtitle}</p></div>
+          </li>)}</ul></>}
+    </div></section>
   );
 }

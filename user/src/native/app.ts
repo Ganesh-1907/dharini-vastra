@@ -14,9 +14,8 @@ export async function startNative(router: Router) {
   const [{ App }, { Keyboard }, { Network }, { SplashScreen }, { StatusBar, Style }] = await Promise.all([
     import('@capacitor/app'), import('@capacitor/keyboard'), import('@capacitor/network'), import('@capacitor/splash-screen'), import('@capacitor/status-bar'),
   ]);
-  const bar = (dark: boolean) => void StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => undefined);
-  bar(document.documentElement.dataset.theme === 'dark');
-  window.addEventListener('dv-theme', (e) => bar((e as CustomEvent<{ dark: boolean }>).detail.dark));
+  // The header is dark in both themes, so the clock and icons stay light.
+  void StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined);
 
   await App.addListener('backButton', ({ canGoBack }) => {
     const open = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1);

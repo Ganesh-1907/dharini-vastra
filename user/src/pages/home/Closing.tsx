@@ -1,21 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { call, client, messageOf, type Schemas } from '@/api/client';
-import { Button, Input, LinkButton } from '@/components/ui';
+import { Button, Icon, type IconName } from '@/components/ui';
+import { Title } from '@/components/ornament';
 import { rupees } from '@/lib/format';
 
-const tips = [
-  ['Silk', 'Wrap it in cotton or muslin, never plastic, and refold along new lines every few months.'],
-  ['Cotton', 'Wash it on its own in cold water the first few times, then dry it in the shade.'],
-  ['Georgette and organza', 'Do not wring. Roll the cloth in a towel to take out the water.'],
-] as const;
-export const Care = () => (
-  <section aria-labelledby="home-care" className="container-page grid gap-10 py-16 md:grid-cols-12 md:py-28">
-    <div className="md:col-span-5"><h2 id="home-care">Keep it for the next generation</h2><p className="mt-4 max-w-md text-muted">A little care goes a long way. Always check the wash care on the product page first.</p><LinkButton to="/saree-care" look="outline" className="mt-7">Read the care guide</LinkButton></div>
-    <dl className="md:col-span-6 md:col-start-7">{tips.map(([name, text]) => <div key={name} className="border-t border-line py-5 last:border-b"><dt className="font-display text-h3 leading-tight font-semibold">{name}</dt><dd className="mt-1.5 text-muted">{text}</dd></div>)}</dl>
-  </section>
-);
-
+const iconFor = (words: string): IconName => (/deliver|ship|dispatch/i.test(words) ? 'truck' : /return|exchange/i.test(words) ? 'back' : /pay|secure|cash|cod/i.test(words) ? 'card' : /help|ask|support|whatsapp/i.test(words) ? 'chat' : 'check');
 /** Only what the owner has set: her own promises, the return window and the free delivery amount. */
 export function Promises({ site }: { site: Schemas['Site'] | undefined }) {
   if (!site) return null;
@@ -25,9 +15,9 @@ export function Promises({ site }: { site: Schemas['Site'] | undefined }) {
   if (site.freeAbovePaise !== null && !has(/free delivery/i)) items.push({ title: 'Free delivery on larger orders', text: site.freeAbovePaise === 0 ? 'We do not charge for delivery.' : `On orders of ${rupees(site.freeAbovePaise)} or more.` });
   if (!items.length) return null;
   return (
-    <section aria-label="What we promise" className="bg-sunken"><ul className="container-page grid gap-8 py-12 sm:grid-cols-2 md:py-16 lg:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
-      {items.map((p) => <li key={p.title}><h3>{p.title}</h3><p className="mt-1.5 max-w-xs text-[15px] text-muted">{p.text}</p></li>)}
-    </ul></section>
+    <ul aria-label="What we promise" className="grid gap-6 border-line md:col-span-2 md:grid-cols-2 lg:col-span-1 lg:grid-cols-1 lg:border-l lg:pl-10">
+      {items.map((p) => <li key={p.title} className="flex items-center gap-4"><span className="grid size-14 shrink-0 place-items-center rounded-full bg-sunken text-accent"><Icon name={iconFor(p.title)} className="size-7" /></span><div><h3 className="font-sans text-base leading-snug font-semibold tracking-normal">{p.title}</h3><p className="mt-0.5 text-sm text-muted">{p.text}</p></div></li>)}
+    </ul>
   );
 }
 
@@ -42,13 +32,16 @@ export function Newsletter() {
     join.mutate();
   };
   return (
-    <section aria-labelledby="home-news" className="container-page grid items-start gap-8 py-16 md:grid-cols-2 md:gap-16 md:py-24">
-      <div><h2 id="home-news">Hear about new sarees first</h2><p className="mt-3 max-w-md text-muted">An email when new pieces arrive. Nothing else.</p></div>
+    <section aria-labelledby="home-news" className="container-page grid items-center gap-6 py-10 md:grid-cols-[1fr_1.3fr] md:gap-12">
+      <Title id="home-news" text="An email when new pieces arrive. Nothing else.">Stay in touch</Title>
       <div aria-live="polite">
         {join.isSuccess ? <p className="text-h3 font-display">Thank you. We will write to {email.trim()} when new pieces arrive.</p> : (
-          <form onSubmit={submit} noValidate className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
-            <Input label="Email address" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={problem || undefined} />
-            <Button type="submit" busy={join.isPending} className="sm:mt-[30px]">Join the list</Button>
+          <form onSubmit={submit} noValidate>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input type="email" aria-label="Email address" aria-invalid={!!problem} aria-describedby={problem ? 'news-problem' : undefined} placeholder="Enter your email address" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className="min-h-13 w-full rounded-lg border border-muted/60 bg-surface px-5 placeholder:text-muted" />
+              <Button type="submit" busy={join.isPending} className="min-h-13 rounded-lg whitespace-nowrap">Join the list</Button>
+            </div>
+            {problem && <p id="news-problem" role="alert" className="mt-2 text-sm font-semibold text-danger">{problem}</p>}
           </form>
         )}
       </div>

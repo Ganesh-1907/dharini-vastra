@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import type { Schemas } from '@/api/client';
+import { Icon, Picture } from '@/components/ui';
 import { rupees } from '@/lib/format';
 
 export type Facets = Schemas['Filters'];
@@ -30,15 +31,31 @@ export function chipsOf(p: URLSearchParams, f: Facets | undefined) {
 }
 
 const Group = ({ title, children }: { title: string; children: ReactNode }) => (
-  <details open className="group border-b border-line py-2">
-    <summary className="flex min-h-11 list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">{title}<span aria-hidden="true" className="text-xl font-normal group-open:hidden">+</span><span aria-hidden="true" className="hidden text-xl font-normal group-open:block">−</span></summary>
-    <fieldset className="pb-3"><legend className="sr-only">{title}</legend>{children}</fieldset>
+  <details open className="group border-t border-line py-2">
+    <summary className="flex min-h-12 list-none items-center justify-between font-display text-lg [&::-webkit-details-marker]:hidden">{title}<Icon name="down" className="size-5 text-gold group-open:rotate-180" /></summary>
+    <fieldset className="pb-4"><legend className="sr-only">{title}</legend>{children}</fieldset>
   </details>
 );
-const Check = ({ label, checked, onChange, hex }: { label: string; checked: boolean; onChange: () => void; hex?: string }) => (
-  <label className="flex min-h-11 cursor-pointer items-center gap-3 lg:min-h-9">
-    <input type="checkbox" checked={checked} onChange={onChange} className="size-[18px] accent-primary" />
-    {hex && <span className="size-5 rounded-full border border-line" style={{ background: hex }} aria-hidden="true" />}{label}
+interface Choice { label: string; checked: boolean; onChange: () => void }
+// The real checkbox covers its label, so taps, keyboards and screen readers all meet the same control.
+const cover = 'peer absolute inset-0 z-10 size-full cursor-pointer appearance-none rounded-[inherit]';
+/** A rounded button that stays filled while chosen. */
+const Pill = ({ label, checked, onChange }: Choice) => (
+  <label className="relative inline-flex rounded-full"><input type="checkbox" checked={checked} onChange={onChange} className={cover} />
+    <span className="inline-flex min-h-11 items-center rounded-full border border-line bg-bg px-4 text-[15px] font-semibold peer-checked:border-primary peer-checked:bg-primary peer-checked:text-on-primary peer-hover:border-gold lg:min-h-10">{label}</span>
+  </label>
+);
+const Row = ({ label, checked, onChange, image }: Choice & { image?: string | null }) => (
+  <label className="relative flex min-h-12 items-center gap-3 rounded-md"><input type="checkbox" checked={checked} onChange={onChange} className={cover} />
+    {image !== undefined && <span className="size-10 shrink-0 overflow-hidden rounded-full border border-gold bg-sunken">{image && <Picture url={image} alt="" sizes="40px" className="size-full" />}</span>}
+    <span className="flex-1 peer-checked:font-bold">{label}</span>
+    <span aria-hidden="true" className={`grid size-5 place-items-center rounded-[4px] border ${checked ? 'border-primary bg-primary text-on-primary' : 'border-muted bg-surface'}`}>{checked && <Icon name="check" className="size-4" />}</span>
+  </label>
+);
+const Swatch = ({ label, checked, onChange, hex }: Choice & { hex: string }) => (
+  <label className="relative flex flex-col items-center gap-1 rounded-md py-1 text-center"><input type="checkbox" checked={checked} onChange={onChange} className={cover} />
+    <span aria-hidden="true" className={`size-9 rounded-full border border-line ring-offset-2 ring-offset-surface ${checked ? 'ring-2 ring-primary' : 'peer-hover:ring-1 peer-hover:ring-gold'}`} style={{ background: hex }} />
+    <span className={`text-[13px] leading-tight ${checked ? 'font-bold' : ''}`}>{label}</span>
   </label>
 );
 function PriceField({ label, value, placeholder, onCommit }: { label: string; value: string; placeholder: string; onCommit: (v: string) => void }) {
@@ -46,7 +63,7 @@ function PriceField({ label, value, placeholder, onCommit }: { label: string; va
   return (
     <div className="flex-1">
       <label htmlFor={id} className="mb-1 block text-sm text-muted">{label}</label>
-      <input key={value} id={id} type="text" inputMode="numeric" defaultValue={value} placeholder={placeholder} className="min-h-11 w-full rounded-sm border border-muted/60 bg-surface px-3"
+      <input key={value} id={id} type="text" inputMode="numeric" defaultValue={value} placeholder={placeholder} className="min-h-11 w-full rounded-md border border-muted/60 bg-bg px-3"
         onBlur={(e) => { const v = rupeeText(e.target.value); if (v !== value) onCommit(v); }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
     </div>
   );
@@ -55,18 +72,19 @@ function PriceField({ label, value, placeholder, onCommit }: { label: string; va
 export function FilterFields({ facets: f, params: p, onChange }: { facets: Facets; params: URLSearchParams; onChange: (next: URLSearchParams) => void }) {
   const toggle = (key: string, value: string) => { const now = listOf(p, key); onChange(withValue(p, key, (now.includes(value) ? now.filter((x) => x !== value) : [...now, value]).join(','))); };
   const flag = (key: string) => onChange(withValue(p, key, p.get(key) === 'true' ? '' : 'true'));
-  const groups = [['Category', 'category', f.categories], ['Fabric', 'fabric', f.fabrics], ['Occasion', 'occasion', f.occasions]] as const;
+  const picks = (key: string, slug: string, label: string) => ({ label, checked: listOf(p, key).includes(slug), onChange: () => toggle(key, slug) });
   return (
     <div>
-      {groups.map(([title, key, items]) => items.length > 0 && <Group key={key} title={title}>{items.map((g) => <Check key={g.slug} label={g.name} checked={listOf(p, key).includes(g.slug)} onChange={() => toggle(key, g.slug)} />)}</Group>)}
-      {f.colours.length > 0 && <Group title="Colour"><div className="grid grid-cols-2 gap-x-3">{f.colours.map((c) => <Check key={c.name} label={c.name} hex={c.hex} checked={listOf(p, 'colour').includes(c.name)} onChange={() => toggle('colour', c.name)} />)}</div></Group>}
+      {f.categories.length > 0 && <Group title="Category">{f.categories.map((g) => <Row key={g.slug} image={g.image} {...picks('category', g.slug, g.name)} />)}</Group>}
+      {([['Fabric', 'fabric', f.fabrics], ['Occasion', 'occasion', f.occasions]] as const).map(([title, key, items]) => items.length > 0 && <Group key={key} title={title}><div className="flex flex-wrap gap-2">{items.map((g) => <Pill key={g.slug} {...picks(key, g.slug, g.name)} />)}</div></Group>)}
+      {f.colours.length > 0 && <Group title="Colour"><div className="grid grid-cols-4 gap-x-1 gap-y-2">{f.colours.map((c) => <Swatch key={c.name} hex={c.hex} {...picks('colour', c.name, c.name)} />)}</div></Group>}
       <Group title="Price in rupees">
         <div className="flex gap-3">
           <PriceField label="From" value={p.get('minPrice') ?? ''} placeholder={String(Math.floor(f.minPaise / 100))} onCommit={(v) => onChange(withValue(p, 'minPrice', v))} />
           <PriceField label="Up to" value={p.get('maxPrice') ?? ''} placeholder={String(Math.ceil(f.maxPaise / 100))} onCommit={(v) => onChange(withValue(p, 'maxPrice', v))} />
         </div>
       </Group>
-      <Group title="Availability"><Check label="In stock only" checked={p.get('inStock') === 'true'} onChange={() => flag('inStock')} /><Check label="New arrivals only" checked={p.get('newArrival') === 'true'} onChange={() => flag('newArrival')} /></Group>
+      <Group title="Availability"><Row label="In stock only" checked={p.get('inStock') === 'true'} onChange={() => flag('inStock')} /><Row label="New arrivals only" checked={p.get('newArrival') === 'true'} onChange={() => flag('newArrival')} /></Group>
     </div>
   );
 }

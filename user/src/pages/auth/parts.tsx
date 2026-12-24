@@ -14,7 +14,7 @@ export function useNextQuery() {
 export function AuthPage({ title, text, children }: { title: string; text?: ReactNode; children: ReactNode }) {
   return (
     <div className="grid lg:min-h-[calc(100dvh-88px)] lg:grid-cols-2">
-      <Picture url="/images/hero-evening-{w}.webp" alt="" sizes="50vw" className="hidden size-full max-h-[1000px] lg:block" />
+      <Picture url="/images/portrait-{w}.webp" alt="" sizes="50vw" className="hidden size-full max-h-[1000px] lg:block" />
       <div className="container-page max-w-xl py-12 lg:self-center"><h1>{title}</h1>{text && <p className="mt-3 text-muted">{text}</p>}<div className="mt-8">{children}</div></div>
     </div>
   );

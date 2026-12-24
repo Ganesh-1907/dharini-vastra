@@ -1,5 +1,4 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { MotionConfig } from 'framer-motion';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
@@ -17,7 +16,7 @@ void startNative(router);
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <MotionConfig reducedMotion="user" transition={{ ease: [0.22, 0.8, 0.24, 1] }}><RouterProvider router={router} /></MotionConfig>
+      <RouterProvider router={router} />
     </QueryClientProvider>
   </StrictMode>,
 );

@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Picture } from '@/components/ui';
 import { Icon } from '@/components/ui';
 import type { Schemas } from '@/api/client';
@@ -7,8 +6,7 @@ import { openExternal } from '@/native';
 import { useUi } from '@/stores/ui';
 
 const FLOW = ['PLACED', 'CONFIRMED', 'PACKED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'];
-const DRAW = 0.35;
-/** Every step that happened with its time, then the steps still to come. The thread draws itself downwards. */
+/** Every step that happened with its time, then the steps still to come. */
 export function Timeline({ status, history }: { status: string; history: Schemas['HistoryStep'][] }) {
   const at = FLOW.indexOf(status);
   const steps = [
@@ -22,8 +20,8 @@ export function Timeline({ status, history }: { status: string; history: Schemas
         const done = s.time !== null;
         return (
           <li key={s.key} aria-current={i === last ? 'step' : undefined} className="relative grid grid-cols-[28px_1fr] gap-4 pb-8 last:pb-0">
-            {i < steps.length - 1 && <span aria-hidden="true" className="absolute top-7 bottom-0 left-[13px] w-0.5 bg-line">{i < last && <motion.span className="block size-full origin-top bg-gold" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: i * DRAW, duration: DRAW, ease: 'linear' }} />}</span>}
-            <motion.span aria-hidden="true" initial={{ scale: done ? 0.4 : 1, opacity: done ? 0 : 1 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: done ? i * DRAW : 0, duration: 0.3 }} className={`grid size-7 place-items-center rounded-full ${done ? 'bg-primary text-on-primary' : 'border-2 border-line bg-bg'}`}>{done && <Icon name="check" className="size-4" />}</motion.span>
+            {i < steps.length - 1 && <span aria-hidden="true" className="absolute top-7 bottom-0 left-[13px] w-0.5 bg-line">{i < last && <span className="block size-full bg-gold" />}</span>}
+            <span aria-hidden="true" className={`grid size-7 place-items-center rounded-full ${done ? 'bg-primary text-on-primary' : 'border-2 border-line bg-bg'}`}>{done && <Icon name="check" className="size-4" />}</span>
             <div><p className={done ? (i === last ? 'text-lg leading-7 font-bold' : 'font-semibold') : 'text-muted'}>{STATUS[s.status] ?? s.status}{!done && <span className="sr-only"> (not yet)</span>}</p>
               {s.time && <time dateTime={s.time} className="text-sm text-muted">{dateTime(s.time)}</time>}{s.note && <p className="mt-1 text-sm">{s.note}</p>}</div>
           </li>

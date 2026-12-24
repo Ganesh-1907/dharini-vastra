@@ -1,38 +1,30 @@
-import { motion } from 'framer-motion';
 import type { Schemas } from '@/api/client';
-import { useMotionOk } from './hooks';
-import { Cloth, Heading, SmartLink } from './parts';
+import { Leaves } from '@/components/ornament';
+import { Icon, LinkButton } from '@/components/ui';
+import { Cloth, SmartLink } from './parts';
 
-/** Uneven on purpose, like prints pinned to a studio wall. The second picture takes the arch. */
-const places = [
-  { box: 'md:col-span-7', frame: 'aspect-[4/5]', sizes: '(min-width: 768px) 58vw, 100vw' },
-  { box: 'ml-auto w-3/4 md:col-span-4 md:col-start-9 md:mt-40 md:w-full', frame: 'arch aspect-[4/5.4]', sizes: '(min-width: 768px) 33vw, 75vw' },
-  { box: 'w-5/6 md:col-span-4 md:col-start-2 md:w-full', frame: 'aspect-[4/5]', sizes: '(min-width: 768px) 33vw, 84vw' },
-  { box: 'md:col-span-6 md:col-start-7 md:mt-24', frame: 'aspect-square md:aspect-[5/5.4]', sizes: '(min-width: 768px) 50vw, 100vw' },
-] as const;
-
+const tilt = ['-rotate-5', 'rotate-2 lg:mt-6', 'rotate-5', '-rotate-2 lg:mt-6'];
+/** Prints laid out on a table. */
 export function Lookbook({ blocks }: { blocks: Schemas['ContentBlock'][] | undefined }) {
-  const move = useMotionOk();
   if (!blocks?.length) return null;
   return (
-    <section aria-label="Lookbook" className="container-page overflow-x-clip py-16 md:py-28">
-      <Heading title="Lookbook" text="Notes on drape, craft and styling." />
-      <div className="grid gap-14 md:grid-cols-12 md:gap-x-6 md:gap-y-24">
-        {blocks.map((b, i) => {
-          const p = places[i % places.length]!;
-          return (
-            <figure key={b.id} className={p.box}>
-              <motion.div initial={move ? 'covered' : false} whileInView="open" viewport={{ once: true, amount: 0.25 }} className={`relative overflow-hidden bg-sunken ${p.frame}`}>
-                <Cloth image={b.image} alt={b.imageAlt} name={b.title} focusX={b.focusX} sizes={p.sizes} />
-                {/* A fold of cloth is drawn off the picture. */}
-                <motion.div aria-hidden="true" variants={{ covered: { scaleX: 1 }, open: { scaleX: 0 } }} transition={{ duration: 1 }} className={`absolute inset-0 bg-primary ${i % 2 ? 'origin-right' : 'origin-left'}`} />
-              </motion.div>
-              <figcaption className="mt-5 max-w-md"><h3>{b.title}</h3>{b.subtitle && <p className="mt-1.5 text-muted">{b.subtitle}</p>}
-                {b.linkLabel && b.linkHref && <SmartLink to={b.linkHref} className="link mt-1 inline-flex min-h-11 items-center">{b.linkLabel}</SmartLink>}
-              </figcaption>
-            </figure>
-          );
-        })}
+    <section aria-labelledby="home-lookbook" className="relative isolate overflow-hidden bg-sunken">
+      <Leaves className="absolute -right-2 top-0 -z-10 hidden h-72 -scale-x-100 text-gold opacity-70 md:block" /><Leaves className="absolute -bottom-6 -left-4 -z-10 h-56 rotate-12 text-gold" />
+      <div className="container-page grid items-center gap-10 py-14 lg:grid-cols-[1.55fr_1fr] lg:gap-16">
+        <ul className="order-2 flex flex-wrap justify-center gap-x-2 gap-y-8 lg:order-1 lg:flex-nowrap">
+          {blocks.map((b, i) => (
+            <li key={b.id} className={`w-[46%] max-w-[260px] bg-white p-2 pb-3 text-deep shadow-[0_6px_20px_rgb(60_10_20/0.18)] lg:w-auto lg:flex-1 ${tilt[i % 4]}`}>
+              <div className="aspect-[4/4.7] overflow-hidden"><Cloth image={b.image} alt={b.imageAlt} name={b.title} focusX={b.focusX} sizes="260px" /></div>
+              <h3 className="mt-2.5 px-1 text-lg">{b.title}</h3>{b.subtitle && <p className="mt-1 px-1 text-[13px] leading-snug">{b.subtitle}</p>}
+              {b.linkLabel && b.linkHref && <SmartLink to={b.linkHref} className="inline-flex min-h-11 items-center px-1 text-sm font-semibold underline">{b.linkLabel}</SmartLink>}
+            </li>
+          ))}
+        </ul>
+        <div className="order-1 text-center lg:order-2">
+          <h2 id="home-lookbook"><span className="block font-script text-[clamp(2.75rem,2rem+2.4vw,4.25rem)] leading-none font-normal text-accent">The saree</span><span className="block text-[clamp(2.25rem,1.7rem+2vw,3.5rem)]">Lookbook</span></h2>
+          <p className="mx-auto mt-4 max-w-xs">Notes on drape, craft and styling.</p>
+          <LinkButton to="/shop" className="mt-6 rounded-full">Explore the sarees<Icon name="arrow" className="size-4" /></LinkButton>
+        </div>
       </div>
     </section>
   );

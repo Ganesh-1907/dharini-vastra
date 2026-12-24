@@ -3,13 +3,14 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { call, client } from '@/api/client';
 import { CardSkeleton, ProductCard } from '@/components/ProductCard';
-import { Button, Empty, Failed, Icon, LinkButton, Meta, Sheet, Skeleton } from '@/components/ui';
+import { Button, Empty, Failed, Icon, LinkButton, Meta, Picture, Sheet, Skeleton } from '@/components/ui';
+import { Title } from '@/components/ornament';
 import { useUi } from '@/stores/ui';
 import { chipsOf, clearFilters, FilterFields, listOf } from './filters';
 
 const SORTS = [['featured', 'Featured'], ['newest', 'Newest first'], ['price-low', 'Price, low to high'], ['price-high', 'Price, high to low']] as const;
 type Sort = (typeof SORTS)[number][0];
-const grid = 'grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6 xl:grid-cols-4';
+const grid = 'grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-5';
 /** After this many pages the next one waits for a tap, so the footer can be reached. */
 const AUTO_PAGES = 3;
 
@@ -59,33 +60,36 @@ export default function Shop() {
       : <div className="space-y-4">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-8" />)}</div>);
 
   return (
-    <div className="container-page py-8 lg:py-14">
+    <>
       <Meta title={title} description={group?.description || 'Browse sarees and half sarees by fabric, colour, occasion and price.'} />
-      <header className="max-w-3xl">
-        <h1>{title}</h1>
-        {!q && group?.description && <p className="mt-3 text-lg text-muted">{group.description}</p>}
-        {q && <div className="mt-2 flex flex-wrap gap-x-5"><Button look="quiet" onClick={() => setSearchOpen(true)}>Search again</Button><Button look="quiet" onClick={() => go(noSearch())}>Clear search</Button></div>}
+      <header className="relative isolate overflow-hidden bg-deep text-on-deep">
+        <Picture url="/images/satin-{w}.webp" alt="" sizes="100vw" className="absolute inset-0 -z-10 size-full opacity-60" />
+        <div className="container-page py-8 lg:py-12">
+          <Title as="h1" text={q ? undefined : group?.description || 'Browse by fabric, colour, occasion and price'}>{title}</Title>
+          {q && <div className="mt-2 flex flex-wrap justify-center gap-x-5">{[['Search again', () => setSearchOpen(true)], ['Clear search', () => go(noSearch())]].map(([label, act]) => <button key={label as string} type="button" onClick={act as () => void} className="min-h-11 font-semibold underline underline-offset-4">{label as string}</button>)}</div>}
+        </div>
       </header>
-      <div className="mt-8 lg:mt-12 lg:grid lg:grid-cols-[230px_1fr] lg:gap-12">
-        <aside aria-label="Filters" className="hidden lg:block"><div className="no-scrollbar sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto border-t border-line">{panel(params, go)}</div></aside>
+      <div className="container-page py-8 lg:grid lg:grid-cols-[290px_1fr] lg:gap-8 lg:py-12">
+        <aside aria-label="Filters" className="hidden lg:block"><div className="no-scrollbar sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-lg border border-line bg-surface px-5 pb-2">
+          <h2 className="flex min-h-16 items-center gap-2.5 text-xl"><Icon name="filter" className="size-5 text-gold" />Filters</h2>{panel(params, go)}</div></aside>
         <section aria-label="Sarees" aria-busy={isPlaceholderData}><h2 className="sr-only">Sarees in this list</h2>
           <div className="flex flex-wrap items-center gap-3">
             <Button look="outline" className="px-5 lg:hidden" onClick={() => setDraft(new URLSearchParams(params))}><Icon name="filter" className="size-5" />Filters{chips.length > 0 && ` (${chips.length})`}</Button>
             <p role="status" className="order-last w-full text-muted sm:order-none sm:w-auto">{list.data && !isPlaceholderData ? `${total.toLocaleString('en-IN')} ${total === 1 ? 'item' : 'items'}` : list.isError ? '' : 'Loading'}</p>
             <div className="ml-auto flex items-center gap-2">
               <label htmlFor={sortId} className="sr-only sm:not-sr-only sm:text-sm">Sort by</label>
-              <select id={sortId} value={sort} onChange={(e) => { const next = new URLSearchParams(params); if (e.target.value === 'featured') next.delete('sort'); else next.set('sort', e.target.value); go(next); }} className="min-h-12 rounded-sm border border-muted/60 bg-surface px-3">
+              <select id={sortId} value={sort} onChange={(e) => { const next = new URLSearchParams(params); if (e.target.value === 'featured') next.delete('sort'); else next.set('sort', e.target.value); go(next); }} className="min-h-12 rounded-md border border-gold bg-surface px-3">
                 {SORTS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
               </select>
             </div>
           </div>
           {chips.length > 0 && (
             <ul aria-label="Chosen filters" className="mt-4 flex flex-wrap items-center gap-2">
-              {chips.map((c) => <li key={c.id}><button type="button" onClick={() => go(c.next)} className="flex min-h-11 items-center gap-2 rounded-sm bg-sunken px-3 text-sm font-semibold"><span className="sr-only">Remove filter </span>{c.label}<Icon name="close" className="size-4" /></button></li>)}
+              {chips.map((c) => <li key={c.id}><button type="button" onClick={() => go(c.next)} className="flex min-h-11 items-center gap-2 rounded-full bg-sunken px-4 text-sm font-semibold"><span className="sr-only">Remove filter </span>{c.label}<Icon name="close" className="size-4" /></button></li>)}
               <li><Button look="quiet" className="min-h-11 text-sm" onClick={() => go(clearFilters(params))}>Clear all</Button></li>
             </ul>
           )}
-          <div className={`mt-7 transition-opacity duration-200 ${isPlaceholderData ? 'opacity-50' : ''}`}>
+          <div className={`mt-7 ${isPlaceholderData ? 'opacity-50' : ''}`}>
             {list.isPending ? <div className={grid}>{Array.from({ length: 8 }, (_, i) => <CardSkeleton key={i} />)}</div>
               : list.isError && !items.length ? <Failed error={list.error} retry={() => void list.refetch()} />
                 : !items.length ? (
@@ -93,7 +97,7 @@ export default function Shop() {
                     {chips.length > 0 && <Button onClick={() => go(clearFilters(params))}>Clear filters</Button>}
                     {(q || chips.length > 0) && <LinkButton look="outline" to="/shop">See all sarees</LinkButton>}
                   </Empty>
-                ) : <ul className={grid}>{items.map((p) => <li key={p.id}><ProductCard product={p} sizes="(min-width: 1280px) 20vw, (min-width: 768px) 33vw, 50vw" /></li>)}</ul>}
+                ) : <ul className={grid}>{items.map((p) => <li key={p.id}><ProductCard product={p} sizes="(min-width: 1024px) 310px, (min-width: 768px) 33vw, 50vw" /></li>)}</ul>}
           </div>
           <div ref={end} className="mt-12 text-center">
             {isFetchNextPageError && <p role="alert" className="mb-3 text-danger">The next items did not load.</p>}
@@ -105,6 +109,6 @@ export default function Shop() {
         footer={<div className="flex gap-3"><Button look="outline" className="flex-1" onClick={() => setDraft((d) => d && clearFilters(d))}>Clear all</Button><Button className="flex-1" onClick={() => { if (draft) go(draft); setDraft(null); }}>Apply</Button></div>}>
         {draft && panel(draft, setDraft)}
       </Sheet>
-    </div>
+    </>
   );
 }

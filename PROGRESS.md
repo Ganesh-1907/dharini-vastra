@@ -14,7 +14,7 @@
 - [x] `user/DESIGN.md` checked against section 4
 - [x] Tokens, both themes, no flash on load
 - [x] Local fonts
-- [x] Shared components, ornament, motion
+- [x] Shared components and ornament
 
 ## T3 Database and auth
 - [x] Schema and first migration
@@ -33,7 +33,7 @@
 ## T5 Home page
 - [x] API for home content
 - [x] Licensed photos and credits
-- [x] Hero with the pallu animation
+- [x] Hero
 - [x] Categories, new arrivals, weaves, occasions
 - [x] Lookbook, story of the weave, best sellers
 - [x] Care teaser, promises, newsletter, footer
@@ -53,7 +53,7 @@
 ## T8 Checkout, payments, invoices
 - [x] API: server totals, stock holds, Razorpay, mock gateway, webhook, COD
 - [x] Invoice and packing slip PDFs
-- [x] Checkout screens and confirmation animation
+- [x] Checkout screens and confirmation
 - [x] Tested: stock concurrency, payment verification
 
 ## T9 Tracking and after-sales

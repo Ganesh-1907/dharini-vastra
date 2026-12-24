@@ -32,7 +32,7 @@ export function website(dir: string): Router {
   const homeHints = async () => {
     const files = await readdir(path.join(root, 'assets'));
     const code = files.filter((f) => /^Home-[\w-]+\.js$/.test(f)).map((f) => `<link rel="modulepreload" href="/assets/${f}">`);
-    const fonts = files.filter((f) => /^(mulish-latin-wght|cormorant-garamond-latin-600)-normal-.*\.woff2$/.test(f)).map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${f}">`);
+    const fonts = files.filter((f) => /^(mulish-latin-wght|playfair-display-latin-500)-normal-.*\.woff2$/.test(f)).map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${f}">`);
     return [...code, ...fonts].join('');
   };
   web.use(express.static(root, {
@@ -70,7 +70,7 @@ export function website(dir: string): Router {
       }
       if (s?.image?.includes('{w}')) {
         const at = (w: number) => (s.image!.startsWith('/media/') ? env.API_URL : '') + s.image!.replace('{w}', String(w));
-        extra += `<link rel="preload" as="image" fetchpriority="high" imagesizes="(orientation: portrait) 55vh, 100vw" imagesrcset="${esc([400, 800, 1200, 1800].map((w) => `${at(w)} ${w}w`).join(', '))}">`;
+        extra += `<link rel="preload" as="image" fetchpriority="high" imagesizes="(max-width: 767px) 200vw, 100vw" imagesrcset="${esc([400, 800, 1200, 1800].map((w) => `${at(w)} ${w}w`).join(', '))}">`;
       }
     } else if (/^\/[\w-]+$/.test(req.path)) {
       const page = await db.contentBlock.findFirst({ where: { type: 'PAGE', slug: req.path.slice(1), active: true } });

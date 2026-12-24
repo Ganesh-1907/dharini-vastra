@@ -6758,6 +6758,7 @@ export interface components {
             story: components["schemas"]["ContentBlock"][];
             newArrivals: components["schemas"]["ProductCard"][];
             bestSellers: components["schemas"]["ProductCard"][];
+            reviews: components["schemas"]["PublicReview"][];
         };
         ContentBlock: {
             /** Format: uuid */
@@ -6773,6 +6774,16 @@ export interface components {
             focusX: number;
             linkLabel: string;
             linkHref: string;
+        };
+        PublicReview: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            rating: number;
+            title: string;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
         };
         InfoPage: {
             slug: string;
@@ -6850,16 +6861,6 @@ export interface components {
             stitching: "NOT_APPLICABLE" | "UNSTITCHED" | "STITCHED";
             stock: number;
             lowStock: boolean;
-        };
-        PublicReview: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            rating: number;
-            title: string;
-            body: string;
-            /** Format: date-time */
-            createdAt: string;
         };
         Delivery: {
             serviceable: boolean;

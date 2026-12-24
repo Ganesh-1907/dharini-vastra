@@ -6,17 +6,18 @@ import { percentOff, rupees } from '@/lib/format';
 import { Lotus } from './ornament';
 
 const looks = {
+  gold: 'bg-soft-gold text-deep hover:bg-on-deep',
   primary: 'bg-primary text-on-primary hover:bg-primary-hover',
-  outline: 'border border-ink/70 text-ink hover:bg-ink hover:text-bg',
+  outline: 'border border-gold text-ink hover:border-primary hover:bg-primary hover:text-on-primary',
   /** On photographs, whatever the theme. */
-  light: 'border border-on-primary/80 text-on-primary hover:bg-on-primary hover:text-primary',
+  light: 'border border-on-deep/70 text-on-deep hover:bg-on-deep hover:text-deep',
   quiet: 'text-accent underline underline-offset-4 decoration-1 hover:decoration-2',
 } as const;
 type Look = keyof typeof looks;
-const shape = (look: Look, className = '') => `inline-flex min-h-12 items-center justify-center gap-2 rounded-sm ${look === 'quiet' ? 'px-1' : 'px-7'} text-[15px] font-semibold transition-colors duration-200 disabled:opacity-50 ${looks[look]} ${className}`;
+const shape = (look: Look, className = '') => `inline-flex min-h-12 items-center justify-center gap-2 rounded-md ${look === 'quiet' ? 'px-1' : 'px-7'} text-[15px] font-semibold disabled:opacity-50 ${looks[look]} ${className}`;
 
 export function Button({ look = 'primary', busy, className, children, disabled, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { look?: Look; busy?: boolean }) {
-  return <button type="button" {...p} disabled={disabled || busy} aria-busy={busy} className={shape(look, className)}>{busy && <Lotus className="w-5 animate-pulse" />}{children}</button>;
+  return <button type="button" {...p} disabled={disabled || busy} aria-busy={busy} className={shape(look, className)}>{busy && <Lotus className="w-5" />}{children}</button>;
 }
 export const LinkButton = ({ look = 'primary', className, ...p }: LinkProps & { look?: Look }) => <Link {...p} className={shape(look, className as string)} />;
 
@@ -28,13 +29,13 @@ export function Price({ price, mrp, large }: { price: number; mrp: number; large
   const off = percentOff(price, mrp);
   return (
     <p className={`flex flex-wrap items-baseline gap-x-2.5 tabular-nums ${large ? 'text-2xl' : 'text-[15px]'}`}>
-      <span className="font-bold"><span className="sr-only">Price </span>{rupees(price)}</span>
+      <span className="font-bold text-accent"><span className="sr-only">Price </span>{rupees(price)}</span>
       {off > 0 && <><s className="text-[0.85em] text-muted"><span className="sr-only">MRP </span>{rupees(mrp)}</s><span className="text-[0.85em] font-semibold text-success">{off}% off</span></>}
     </p>
   );
 }
 
-const field = 'w-full min-h-12 rounded-sm border bg-surface px-3.5 text-ink placeholder:text-muted/80 focus-visible:outline-offset-0';
+const field = 'w-full min-h-12 rounded-md border bg-surface px-3.5 text-ink placeholder:text-muted/80 focus-visible:outline-offset-0';
 interface FieldProps { label: string; error?: string; hint?: ReactNode }
 function Labelled({ id, label, error, hint, children }: FieldProps & { id: string; children: ReactNode }) {
   return (
@@ -92,14 +93,17 @@ export const Skeleton = ({ className = '' }: { className?: string }) => <div ari
 const icons = {
   close: 'M6 6l12 12M18 6L6 18', search: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16.2 16.2L21 21', bag: 'M5 8h14l1 13H4L5 8zM8.5 8V7a3.5 3.5 0 0 1 7 0v1',
   heart: 'M12 20.5C5 15.5 3 12 3 8.7A4.7 4.7 0 0 1 12 6.6A4.7 4.7 0 0 1 21 8.7C21 12 19 15.5 12 20.5z', user: 'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM4 21c.6-4.2 3.6-6 8-6s7.4 1.8 8 6',
-  home: 'M4 11l8-7l8 7v9h-5v-6H9v6H4z', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', left: 'M15 5l-7 7l7 7', right: 'M9 5l7 7l-7 7', down: 'M5 9l7 7l7-7', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14',
+  home: 'M4 11l8-7l8 7v9h-5v-6H9v6H4z', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', arrow: 'M4 12h16M14 6l6 6l-6 6', up: 'M12 20V4M6 10l6-6l6 6', downArrow: 'M12 4v16M6 14l6 6l6-6', left: 'M15 5l-7 7l7 7', right: 'M9 5l7 7l-7 7', down: 'M5 9l7 7l7-7', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14',
   check: 'M5 12.5l4.5 4.5L19 7', share: 'M12 15V4M8 7.5L12 3.5l4 4M5 12v8h14v-8', bell: 'M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21.5h4', sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
   auto: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 3v18M12 7.5h6.5M12 12h9M12 16.5h6.5',
-  moon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4A8.5 8.5 0 1 0 20 14.5z', filter: 'M4 7h16M7 12h10M10 17h4', trash: 'M5 7h14M9 7V4h6v3M7 7l1 14h8l1-14', menu: 'M4 7h16M4 12h16M4 17h16', truck: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4a2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4a2 2 0 0 0 0 4', play: 'M8 5l11 7l-11 7z', star: 'M12 3.5l2.6 5.6l6 .7l-4.5 4.1l1.2 6L12 16.9L6.7 19.9l1.2-6L3.4 9.8l6-.7z',
+  moon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4A8.5 8.5 0 1 0 20 14.5z', filter: 'M4 7h16M7 12h10M10 17h4', trash: 'M5 7h14M9 7V4h6v3M7 7l1 14h8l1-14', back: 'M4 9h11a5 5 0 0 1 0 10H8M8 5L4 9l4 4', card: 'M3 6h18v12H3zM3 10h18M6.5 14.5h4', chat: 'M4 5h16v11H11l-5 4v-4H4z', menu: 'M4 7h16M4 12h16M4 17h16', truck: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4a2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4a2 2 0 0 0 0 4', play: 'M8 5l11 7l-11 7z', star: 'M12 3.5l2.6 5.6l6 .7l-4.5 4.1l1.2 6L12 16.9L6.7 19.9l1.2-6L3.4 9.8l6-.7z',
 } as const;
 export type IconName = keyof typeof icons;
 export const Icon = ({ name, className = 'size-6', filled }: { name: IconName; className?: string; filled?: boolean }) => (
   <svg viewBox="0 0 24 24" className={className} fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[name]} /></svg>
+);
+export const Stars = ({ value, count }: { value: number; count?: number }) => (
+  <span role="img" aria-label={`Rated ${value} out of 5${count ? ` from ${count} ${count === 1 ? 'review' : 'reviews'}` : ''}`} className="mt-1 flex items-center gap-0.5 text-gold">{[1, 2, 3, 4, 5].map((n) => <Icon key={n} name="star" filled={n <= Math.round(value)} className="size-4" />)}{count !== undefined && <span className="ml-1 text-sm text-muted">({count})</span>}</span>
 );
 /** Sets the title and share description of the current page. */
 export function Meta({ title, description }: { title: string; description?: string }) {

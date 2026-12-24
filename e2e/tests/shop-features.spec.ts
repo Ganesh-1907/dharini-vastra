@@ -27,7 +27,7 @@ test('filters, sorting and search live in the address', async ({ page }) => {
 });
 
 test('a guest fills a cart, changes it, and keeps it after logging in', async ({ page }) => {
-  await page.goto('/product/sample-crepe-silk');
+  await page.goto('/product/crepe-silk');
   await page.getByLabel('PIN code').fill('560001');
   await page.getByRole('button', { name: 'Check', exact: true }).click();
   await expect(page.getByText(/arriv|deliver/i).first()).toBeVisible();
@@ -49,7 +49,7 @@ test('a guest fills a cart, changes it, and keeps it after logging in', async ({
 
 test('a declined payment can be tried again', async ({ page, request }) => {
   const token = await customerToken(request);
-  const { variants } = await api(request, 'get', '/products/sample-weekday-cotton');
+  const { variants } = await api(request, 'get', '/products/weekday-cotton');
   await api(request, 'post', '/cart/items', token, { variantId: variants[0].id });
   await logInCustomer(page);
   await page.goto('/checkout');
@@ -67,9 +67,9 @@ test('a declined payment can be tried again', async ({ page, request }) => {
 });
 
 test('a buyer reviews a delivered saree and it appears once approved', async ({ page, request }) => {
-  await quickOrder(request, 'sample-weekday-cotton', true);
+  await quickOrder(request, 'weekday-cotton', true);
   await logInCustomer(page);
-  await page.goto('/product/sample-weekday-cotton');
+  await page.goto('/product/weekday-cotton');
   await page.getByRole('button', { name: /write a review/i }).click();
   await page.getByRole('radio', { name: '4 out of 5' }).check({ force: true });
   await page.getByLabel(/what should others know/i).fill('Soft after the first wash.');
@@ -78,7 +78,7 @@ test('a buyer reviews a delivered saree and it appears once approved', async ({ 
   const t = await ownerToken(request);
   const { items } = await api(request, 'get', '/admin/reviews?status=PENDING', t);
   expect(items[0].body).toBe('Soft after the first wash.');
-  expect((await api(request, 'get', '/products/sample-weekday-cotton')).reviewCount).toBe(0);
+  expect((await api(request, 'get', '/products/weekday-cotton')).reviewCount).toBe(0);
 });
 
 test('account: reset password, edit address, change theme, delete account', async ({ page }) => {
@@ -115,7 +115,6 @@ test('account: reset password, edit address, change theme, delete account', asyn
   await page.getByRole('button', { name: /save password and log in/i }).click();
   await expect(page).not.toHaveURL(/forgot/);
 
-  await page.getByRole('button', { name: /^theme:/i }).first().click();
   await page.getByRole('button', { name: /^theme:/i }).first().click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();

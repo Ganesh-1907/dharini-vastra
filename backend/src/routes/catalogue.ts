@@ -4,7 +4,7 @@ import { bestSellers, cardInclude, cards, ratingOf, toCard, whereProducts } from
 import { badRequest, notFound } from '../lib/errors.js';
 import { formLimiter } from '../lib/limits.js';
 import { route, z } from '../lib/route.js';
-import { Group, ProductCard, ProductDetail } from '../schemas/catalogue.js';
+import { Group, ProductCard, ProductDetail, PublicReview } from '../schemas/catalogue.js';
 import { email, flag, Id, identifier, listParam, Ok, ok, paged, PageQuery, pincode, slice } from '../schemas/common.js';
 import { Delivery } from '../schemas/orders.js';
 import { deliveryFor, getSetting, SETTINGS } from '../services/settings.js';
@@ -37,16 +37,17 @@ route(catalogue, {
 
 route(catalogue, {
   method: 'get', path: '/home', tag: 'Site', summary: 'Everything on the home page', auth: 'public',
-  response: z.object({ hero: z.array(Block), banners: z.array(Block), lookbook: z.array(Block), story: z.array(Block), newArrivals: z.array(ProductCard), bestSellers: z.array(ProductCard) }).openapi('Home'),
+  response: z.object({ hero: z.array(Block), banners: z.array(Block), lookbook: z.array(Block), story: z.array(Block), newArrivals: z.array(ProductCard), bestSellers: z.array(ProductCard), reviews: z.array(PublicReview) }).openapi('Home'),
 }, async () => {
   const { bestSellerMinOrders } = await getSetting('home');
-  const [blocks, fresh, best] = await Promise.all([
+  const [blocks, fresh, best, reviews] = await Promise.all([
     db.contentBlock.findMany({ where: { active: true, type: { not: 'PAGE' } }, orderBy: { sortOrder: 'asc' } }),
     cards({ where: whereProducts({ category: [], fabric: [], occasion: [], colour: [], newArrival: true }), orderBy: [{ publishedAt: 'desc' }], take: 10 }),
     bestSellers(bestSellerMinOrders),
+    db.review.findMany({ where: { status: 'APPROVED', product: { status: 'PUBLISHED' }, OR: [{ body: { not: '' } }, { title: { not: '' } }] }, orderBy: { createdAt: 'desc' }, take: 3, include: { user: { select: { name: true } } } }),
   ]);
   const of = (t: string) => blocks.filter((b) => b.type === t);
-  return { hero: of('HERO'), banners: of('BANNER'), lookbook: of('LOOKBOOK'), story: of('STORY'), newArrivals: fresh, bestSellers: best };
+  return { hero: of('HERO'), banners: of('BANNER'), lookbook: of('LOOKBOOK'), story: of('STORY'), newArrivals: fresh, bestSellers: best, reviews: reviews.map((r) => ({ ...r, name: r.user.name.split(' ')[0] || 'Customer' })) };
 });
 
 route(catalogue, {

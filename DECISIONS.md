@@ -63,3 +63,11 @@ One line each. Change any of these if the owner prefers something else.
 - The Android and iPhone projects are kept with the code, because their icons and links are set up by hand.
 - The backend compresses replies and preloads the first home page picture, to meet the phone speed target.
 - Payments shows "Mark cash collected" only after delivery, the same rule the server applies.
+
+## Redesign from the owner's references
+- The look combines the owner's two reference designs. Colours follow both, the hero and arch follow the first, the circles, banner, product cards and lookbook follow the second.
+- All pictures are cut from those references at the owner's request, with other brands' names removed. Rights are unconfirmed, see `user/public/images/CREDITS.md`.
+- The references show invented reviews, star ratings and a 50% offer. None were copied. Reviews and stars appear only when real customers leave them.
+- The store opens in light and has no animations.
+- The photo credits page was removed with the photos it credited.
+- The first hero slide and the four occasion cards now use pictures the owner made with Gemini. Festival and party are cropped closer so the saree can be seen at card size.

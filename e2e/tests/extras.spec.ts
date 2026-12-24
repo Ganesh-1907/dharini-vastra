@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { adminPaths, shopPaths } from './selectors.ts';
 import { logInCustomer, ownerToken, ownerWindow, quickOrder } from './actions.ts';
 
-const COTTON = 'sample-weekday-cotton';
+const COTTON = 'weekday-cotton';
 
 test('product page: PIN check, recently viewed, and a message when stock returns', async ({ page }) => {
   await page.goto(shopPaths.product(COTTON));
@@ -14,7 +14,7 @@ test('product page: PIN check, recently viewed, and a message when stock returns
   await expect(page.getByText(/^Arrives/)).toBeVisible();
   await expect(page.getByText(/Cash on delivery is/)).toBeVisible();
 
-  const gone = 'sample-evening-georgette';
+  const gone = 'evening-georgette';
   await page.goto(shopPaths.product(gone));
   const recent = page.locator('section', { has: page.getByRole('heading', { name: 'Recently viewed' }) });
   await expect(recent.getByRole('link', { name: /weekday cotton/i }).first()).toBeVisible();
@@ -27,7 +27,7 @@ test('product page: PIN check, recently viewed, and a message when stock returns
 
 test('wishlist and cart: save, move to cart, save for later, bring back', async ({ page }) => {
   await logInCustomer(page);
-  await page.goto(shopPaths.product('sample-silk-half-saree'));
+  await page.goto(shopPaths.product('silk-half-saree'));
   const saved = page.waitForResponse((r) => r.url().includes('/me/wishlist/') && r.request().method() === 'PUT');
   await page.getByRole('main').getByRole('button', { name: /wishlist/i }).first().click();
   expect((await saved).ok()).toBe(true);
@@ -65,7 +65,7 @@ test('a past order: invoice, notifications, order again', async ({ page, request
 });
 
 test('exchange: the customer picks another colour and the owner sends a replacement', async ({ page, browser, request }) => {
-  const slug = 'sample-temple-border-silk';
+  const slug = 'temple-border-silk';
   const order = await quickOrder(request, slug, true);
   await logInCustomer(page);
   await page.goto(shopPaths.order(order.id));

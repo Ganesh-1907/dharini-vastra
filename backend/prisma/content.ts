@@ -8,34 +8,32 @@ export const categories = [
   { slug: 'half-sarees', name: 'Half sarees', image: photo('category-half-sarees'), description: 'Skirt, blouse and dhavani sets, stitched or ready for your tailor.' },
 ];
 export const fabrics = [
-  { slug: 'kanchipuram', name: 'Kanchipuram', image: null, description: 'Silk from Tamil Nadu, known for wide contrast borders that are often woven separately and joined to the body.' },
-  { slug: 'banarasi', name: 'Banarasi', image: photo('weave-banarasi'), description: 'Brocade from Varanasi, where extra threads are worked into the cloth to form flowers and vines.' },
-  { slug: 'mysore-silk', name: 'Mysore silk', image: photo('weave-mysore'), description: 'Smooth crepe silk from Karnataka, usually plain in the body with a gold border.' },
-  { slug: 'ilkal', name: 'Ilkal', image: null, description: 'From Bagalkot district in Karnataka. The pallu is joined to the body with a row of interlocking loops.' },
-  { slug: 'cotton', name: 'Cotton', image: photo('weave-cotton'), description: 'Light, breathable and easy to wash. It softens with wear.' },
-  { slug: 'georgette', name: 'Georgette', image: null, description: 'A fine crinkled fabric that falls close to the body and packs small.' },
-  { slug: 'organza', name: 'Organza', image: null, description: 'Sheer and crisp, so the pleats hold their shape.' },
+  { slug: 'kanchipuram', name: 'Kanchipuram', image: photo('fabric-kanchipuram'), description: 'Silk from Tamil Nadu, known for wide contrast borders that are often woven separately and joined to the body.' },
+  { slug: 'banarasi', name: 'Banarasi', image: photo('fabric-banarasi'), description: 'Brocade from Varanasi, where extra threads are worked into the cloth to form flowers and vines.' },
+  { slug: 'mysore-silk', name: 'Mysore silk', image: photo('fabric-mysore-silk'), description: 'Smooth crepe silk from Karnataka, usually plain in the body with a gold border.' },
+  { slug: 'ilkal', name: 'Ilkal', image: photo('fabric-ilkal'), description: 'From Bagalkot district in Karnataka. The pallu is joined to the body with a row of interlocking loops.' },
+  { slug: 'cotton', name: 'Cotton', image: photo('fabric-cotton'), description: 'Light, breathable and easy to wash. It softens with wear.' },
+  { slug: 'georgette', name: 'Georgette', image: photo('fabric-georgette'), description: 'A fine crinkled fabric that falls close to the body and packs small.' },
+  { slug: 'organza', name: 'Organza', image: photo('fabric-organza'), description: 'Sheer and crisp, so the pleats hold their shape.' },
 ];
 export const occasions = [
-  { slug: 'wedding', name: 'Wedding', image: photo('occasion-wedding'), description: 'For the bride, her mother and everyone in the front row.' },
-  { slug: 'festival', name: 'Festival', image: photo('occasion-festival'), description: 'Bright silks for puja mornings and long lunches.' },
-  { slug: 'party', name: 'Party', image: photo('occasion-party'), description: 'Drapes that catch the evening light.' },
-  { slug: 'daily-wear', name: 'Daily wear', image: photo('occasion-daily'), description: 'Easy cottons you can wear from morning to night.' },
+  { slug: 'wedding', name: 'Wedding', image: photo('wear-wedding'), description: 'For the bride, her mother and everyone in the front row.' },
+  { slug: 'festival', name: 'Festival', image: photo('wear-festival'), description: 'Bright silks for puja mornings and long lunches.' },
+  { slug: 'party', name: 'Party', image: photo('wear-party'), description: 'Drapes that catch the evening light.' },
+  { slug: 'daily-wear', name: 'Daily wear', image: photo('wear-daily'), description: 'Easy cottons you can wear from morning to night.' },
 ];
 
 export const blocks: Block[] = [
-  { type: 'HERO', title: 'Silk that carries a story', subtitle: 'Sarees and half sarees for weddings, festivals and the days in between.', image: photo('hero-temple'), imageAlt: 'Woman in a red saree with a gold border standing beside a carved stone temple', focusX: 53 },
-  { type: 'HERO', title: 'Dressed for the front row', subtitle: 'Rich colour, worked borders and a drape that stays with you all evening.', image: photo('hero-evening'), imageAlt: 'Woman in a red embroidered blouse and drape with gold jewellery', focusX: 50 },
-  { type: 'HERO', title: 'The border comes first', subtitle: 'Look closely. The edge of the cloth is where the weaver signs the work.', image: photo('hero-veil'), imageAlt: 'Close profile of a woman under a deep pink veil edged with gold and mirror work', focusX: 42 },
-  { type: 'BANNER', title: 'Half sarees, stitched or unstitched', subtitle: 'Choose a ready size, or take the set to your own tailor.', image: photo('banner-half-saree'), imageAlt: 'Blue dhavani draped over a white half saree skirt', focusX: 64, linkLabel: 'Shop half sarees', linkHref: '/shop?category=half-sarees' },
-  { type: 'LOOKBOOK', title: 'Drape', subtitle: 'Pin the pleats at the shoulder first, then let the pallu fall. Five pleats suit heavy silk, seven suit cotton.', image: photo('look-drape'), imageAlt: 'Woman in a yellow and red saree with the pallu held open' },
-  { type: 'LOOKBOOK', title: 'Craft', subtitle: 'On a handloom each row is beaten into place by hand. You can feel it at the edge of the border.', image: photo('look-craft'), imageAlt: 'Banarasi weaver at his loom with a green and gold saree in progress' },
-  { type: 'LOOKBOOK', title: 'Colour', subtitle: 'Hold the cloth in daylight before you choose. Colour shifts as the folds move.', image: photo('look-colour'), imageAlt: 'Close view of a pink patterned saree beside an orange printed one' },
-  { type: 'LOOKBOOK', title: 'Styling', subtitle: 'With a heavy border, keep the necklace short and let the bangles do the talking.', image: photo('look-styling'), imageAlt: 'Hands of a bride with bangles and henna over red cloth worked in gold' },
-  { type: 'STORY', title: 'It starts with the warp', subtitle: 'Thousands of silk threads are stretched along the loom before the first row is woven. These run the full length of the saree.', image: photo('story-loom'), imageAlt: 'Blue silk saree in progress on a handloom in Kumbakonam, Tamil Nadu' },
-  { type: 'STORY', title: 'Kanchipuram joins its borders', subtitle: 'In the korvai technique the border and body are woven with separate shuttles and locked together, which is how two strong colours can meet in a clean line.', image: photo('story-border'), imageAlt: 'Close view of a blue border on a silk saree loom in Kumbakonam, Tamil Nadu' },
-  { type: 'STORY', title: 'Banaras draws with extra thread', subtitle: 'Varanasi brocades add a second set of threads, often zari, to lift flowers and vines out of the silk.', image: photo('story-weave'), imageAlt: 'Gold brocade medallion on a purple silk sari from Varanasi' },
-  { type: 'STORY', title: 'Ilkal is held by loops', subtitle: 'In Karnataka, weavers of Ilkal sarees join the pallu to the body with a row of interlocking loops called topi teni.', image: null, imageAlt: '' },
+  { type: 'HERO', title: 'Wear the timeless elegance', subtitle: 'Sarees and half sarees for weddings, festivals and the days in between.', image: photo('hero-temple'), imageAlt: 'Woman in a wine red silk saree with gold motifs, seated in a lamp-lit temple hall', focusX: 85, linkLabel: 'Explore the collection', linkHref: '/shop' },
+  { type: 'HERO', title: 'Dressed for the front row', subtitle: 'Rich colour and worked borders that stay with you all evening.', image: photo('hero-pearl'), imageAlt: 'Woman in a burgundy outfit with pearl and gold embroidery beside red flowers', focusX: 74, linkLabel: 'Shop party wear', linkHref: '/shop?occasion=party' },
+  { type: 'BANNER', title: 'Gifts for someone who loves silk', subtitle: 'Sarees and half sarees for weddings and festivals.', image: photo('banner-gift'), imageAlt: 'Gift box tied with a burgundy ribbon among roses', focusX: 88, linkLabel: 'Shop wedding sarees', linkHref: '/shop?occasion=wedding' },
+  { type: 'LOOKBOOK', title: 'Evening', subtitle: 'Dark cloth and silver thread need very little jewellery.', image: photo('look-black'), imageAlt: 'Woman in black with silver embroidery', focusX: 50 },
+  { type: 'LOOKBOOK', title: 'Drape', subtitle: 'Check the back too. It is what the room sees.', image: photo('look-back'), imageAlt: 'Back view of a woman in wine red with a ribbon in her hair', focusX: 50 },
+  { type: 'LOOKBOOK', title: 'Colour', subtitle: 'Look at ivory in daylight before you choose.', image: photo('look-ivory'), imageAlt: 'Woman in ivory holding a small bunch of flowers', focusX: 50 },
+  { type: 'STORY', title: 'It starts with the warp', subtitle: 'Thousands of silk threads are stretched along the loom before the first row is woven. These run the full length of the saree.', image: photo('fabric-mysore-silk'), imageAlt: '' },
+  { type: 'STORY', title: 'Kanchipuram joins its borders', subtitle: 'In the korvai technique the border and body are woven with separate shuttles and locked together, which is how two strong colours can meet in a clean line.', image: photo('fabric-kanchipuram'), imageAlt: '' },
+  { type: 'STORY', title: 'Banaras draws with extra thread', subtitle: 'Varanasi brocades add a second set of threads, often zari, to lift flowers and vines out of the silk.', image: photo('fabric-banarasi'), imageAlt: '' },
+  { type: 'STORY', title: 'Ilkal is held by loops', subtitle: 'In Karnataka, weavers of Ilkal sarees join the pallu to the body with a row of interlocking loops called topi teni.', image: photo('fabric-ilkal'), imageAlt: '' },
 ];
 
 const draft = (slug: string, title: string, subtitle: string, body: string): Block => ({ type: 'PAGE', slug, title, subtitle, body: body.trim(), isDraft: true });
@@ -155,19 +153,4 @@ We photograph sarees as faithfully as we can. Screens differ, and handwoven clot
 
 ## For the owner to add
 Legal business name, registered address, governing law and the place for disputes.`),
-  { type: 'PAGE', slug: 'photo-credits', title: 'Photo credits', subtitle: 'The photographers whose work appears here.', body: `These photographs are used under open licences. They illustrate the site and do not show products on sale.
-
-- [Bride with attitude](https://commons.wikimedia.org/wiki/File:Bride_with_attitude.jpg) by Kamal Varma. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Cropped and resized.
-- [MUA-Sunita-Kamble-Model-Arundati-1-DCE (48938450573)](https://commons.wikimedia.org/wiki/File:MUA-Sunita-Kamble-Model-Arundati-1-DCE_%2848938450573%29.jpg) by Rebeloma Official from Mumbai, India. [CC BY 2.0](https://creativecommons.org/licenses/by/2.0). Cropped and resized.
-- [DSC 0134(1)](https://commons.wikimedia.org/wiki/File:DSC_0134%281%29.jpg) by Vasim Javed. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Cropped and resized.
-- [Mulmul cotton Saree](https://commons.wikimedia.org/wiki/File:Mulmul_cotton_Saree.jpg) by Getshoppings333. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Cropped and resized.
-- [Langaoni](https://commons.wikimedia.org/wiki/File:Langaoni.JPG) by Randhirreddy at English Wikipedia. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0). Cropped and resized.
-- [Hindu Bride from bihar](https://commons.wikimedia.org/wiki/File:Hindu_Bride_from_bihar.jpg) by Delhi bird. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Cropped and resized.
-- [Pothys](https://commons.wikimedia.org/wiki/File:Pothys.jpg) by Nishanth Duraisamy. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Cropped and resized.
-- [Alkama Ansari - A Banarasi Saree Weaver](https://commons.wikimedia.org/wiki/File:Alkama_Ansari_-_A_Banarasi_Saree_Weaver.jpg) by Alkamagroup. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Cropped and resized.
-- [India - Colours -Saris (2981127122)](https://commons.wikimedia.org/wiki/File:India_-_Colours_-Saris_%282981127122%29.jpg) by McKay Savage from London, UK. [CC BY 2.0](https://creativecommons.org/licenses/by/2.0). Cropped and resized.
-- [A silk saree loom in Kumbakonam, Tamil Nadu](https://commons.wikimedia.org/wiki/File:A_silk_saree_loom_in_Kumbakonam,_Tamil_Nadu.jpg) by Matthew T Rader. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Cropped and resized.
-- [Sari, Varanasi, Uttar Pradesh, India, view 2, 20th century, silk, gold thread - Textile Museum of Canada - DSC00956](https://commons.wikimedia.org/wiki/File:Sari,_Varanasi,_Uttar_Pradesh,_India,_view_2,_20th_century,_silk,_gold_thread_-_Textile_Museum_of_Canada_-_DSC00956.JPG) by Daderot. [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en). Cropped and resized.
-- [Banarasi sari pallu by ashish4](https://commons.wikimedia.org/wiki/File:Banarasi_sari_pallu_by_ashish4.JPG) by आशीष भटनागर. Public domain. Cropped and resized.
-- [Mysore Silk Saree](https://commons.wikimedia.org/wiki/File:Mysore_Silk_Saree.jpg) by Kiranravikumar. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0). Cropped and resized.` },
 ];
