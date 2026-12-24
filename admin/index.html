@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#FDF6E9" />
+    <title>Dharini Vastra admin</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>
+      html { background: #fdf6e9; color-scheme: light; }
+      html[data-theme='dark'] { background: #17090c; color-scheme: dark; }
+    </style>
+    <script>
+      // Runs before the first paint so the wrong theme never flashes.
+      (function () {
+        var choice = 'system';
+        try { choice = localStorage.getItem('dv-admin-theme') || 'system'; } catch (e) { /* storage is blocked */ }
+        var dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name=theme-color]').content = dark ? '#17090C' : '#FDF6E9';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

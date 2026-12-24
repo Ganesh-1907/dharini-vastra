@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/mulish/wght.css';
+@import '@fontsource/cormorant-garamond/600.css';
+
+:root {
+  --bg: #fdf6e9;
+  --surface: #fffcf5;
+  --sunken: #f7ecd9;
+  --primary: #72070f;
+  --primary-hover: #540409;
+  --on-primary: #fffcf5;
+  --gold: #c68a17;
+  --gold-soft: #f3d27c;
+  --text: #2b0e10;
+  --muted: #6f5453;
+  /* Text links and active items. Maroon reads well on ivory; dark needs a lighter rose. */
+  --link: #72070f;
+  --line: #e6d8c3;
+  /* Edges of inputs and buttons, 3:1 or better against the surface. */
+  --edge: #8f7570;
+  --focus: #72070f;
+  --chart: #8e1b26;
+  --danger: #9b1c1c;
+  --danger-soft: #fbe3df;
+  --danger-fill: #b3261e;
+  --good: #22603a;
+  --good-soft: #e4f0e2;
+  --warn: #7a4a00;
+  --warn-soft: #fbebc8;
+  --info: #2f4a7a;
+  --info-soft: #e4eaf5;
+  --scrim: rgb(43 14 16 / 0.5);
+}
+[data-theme='dark'] {
+  --bg: #17090c;
+  --surface: #241015;
+  --sunken: #1d0c10;
+  --primary: #a3202c;
+  --primary-hover: #bc2f3b;
+  --on-primary: #f8eedc;
+  --gold: #e2ae45;
+  --gold-soft: #f6dc95;
+  --text: #f8eedc;
+  --muted: #c4aba0;
+  --link: #f2b0a9;
+  --line: #45262b;
+  --edge: #947670;
+  --focus: #e2ae45;
+  --chart: #dc6b73;
+  --danger: #f5aba3;
+  --danger-soft: #451418;
+  --danger-fill: #b3261e;
+  --good: #9bd6ac;
+  --good-soft: #17301f;
+  --warn: #f6dc95;
+  --warn-soft: #3a2a10;
+  --info: #b3c8f0;
+  --info-soft: #1b2740;
+  --scrim: rgb(0 0 0 / 0.65);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-link: var(--link);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-focus: var(--focus);
+  --color-chart: var(--chart);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-fill: var(--danger-fill);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: 'Mulish Variable', system-ui, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply min-h-dvh bg-bg font-sans text-sm text-text antialiased; }
+  button, summary, label, select, [type='checkbox'], [type='radio'] { cursor: pointer; }
+  button:disabled, input:disabled, select:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  [type='checkbox'], [type='radio'], [type='range'] { accent-color: var(--primary); }
+  dialog::backdrop { background: var(--scrim); }
+  ::placeholder { color: var(--muted); opacity: 1; }
+}
+
+/* A zari border: one bold gold line and one fine one, as on the edge of a saree. */
+@utility zari-y {
+  border-inline-end: 4px double var(--gold);
+}
+@utility zari-x {
+  border-block-end: 4px double var(--gold);
+}
+@utility control {
+  @apply min-h-11 w-full rounded-md border border-edge bg-surface px-3 py-1.5 text-base text-text md:min-h-9 md:text-sm;
+  &:disabled { @apply bg-sunken text-muted; }
+  &[aria-invalid='true'] { @apply border-danger; }
+}
+@utility skeleton {
+  @apply rounded bg-line;
+  @media (prefers-reduced-motion: no-preference) { animation: pulse 1.6s ease-in-out infinite; }
+}
+@keyframes pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

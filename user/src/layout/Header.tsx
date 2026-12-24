@@ -1,0 +1,88 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router';
+import { Icon, Sheet, type IconName } from '@/components/ui';
+import { useCart, useSite, useWishlist } from '@/hooks/data';
+import { useSession } from '@/stores/session';
+import { useUi, type Theme } from '@/stores/ui';
+
+const next: Record<Theme, Theme> = { light: 'dark', dark: 'system', system: 'light' };
+const themeName: Record<Theme, string> = { light: 'Light', dark: 'Dark', system: 'Same as device' };
+const Count = ({ n }: { n: number }) => (n > 0 ? <span key={n} className="pop absolute top-1 right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] leading-none font-bold text-on-primary ring-1 ring-on-primary/40">{n > 99 ? '99+' : n}</span> : null);
+const iconButton = 'relative grid size-11 place-items-center rounded-full transition-opacity hover:opacity-70';
+
+export function ThemeButton({ className = iconButton }: { className?: string }) {
+  const { theme, setTheme } = useUi();
+  return <button type="button" className={className} onClick={() => setTheme(next[theme])} aria-label={`Theme: ${themeName[theme]}. Change to ${themeName[next[theme]]}`} title={`Theme: ${themeName[theme]}`}><Icon name={theme === 'light' ? 'sun' : theme === 'dark' ? 'moon' : 'auto'} className="size-[22px]" /></button>;
+}
+
+export function Header() {
+  const { pathname } = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const { data: site } = useSite();
+  const { count } = useCart();
+  const { items } = useWishlist();
+  const user = useSession((s) => s.user);
+  const { setCartOpen, setSearchOpen } = useUi();
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 40);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  const over = pathname === '/' && !scrolled;
+  const links = [
+    { to: '/shop', label: 'Shop all' }, ...(site?.categories ?? []).slice(0, 4).map((c) => ({ to: `/shop?category=${c.slug}`, label: c.name })), { to: '/shop?newArrival=true', label: 'New arrivals' }, { to: '/about', label: 'Our story' },
+  ];
+  return (
+    <header className={`fixed inset-x-0 top-0 z-40 pt-[var(--safe-t)] transition-colors duration-300 ${over ? 'text-on-primary' : 'border-b border-line bg-bg text-ink'}`}>
+      {over && <div className="pointer-events-none absolute inset-0 -bottom-12 -z-10 header-shade" aria-hidden="true" />}
+      <div className="container-page flex h-16 items-center gap-2 lg:h-20">
+        <button type="button" className={`${iconButton} -ml-3 lg:hidden`} onClick={() => setMenu(true)} aria-label="Open menu"><Icon name="menu" /></button>
+        <Link to="/" className="flex min-h-11 items-center gap-2.5" aria-label="Dharini Vastra, home">
+          <img src="/logo.webp" alt="" width="48" height="48" className="size-10 object-contain lg:size-14" />
+          <span className="hidden font-display text-2xl font-semibold min-[400px]:block lg:text-[28px]">Dharini Vastra</span>
+        </Link>
+        <nav aria-label="Main" className="mx-auto hidden items-center gap-7 lg:flex">
+          {links.map((l) => <Link key={l.to} to={l.to} className="py-3 text-[15px] font-semibold underline-offset-8 hover:underline">{l.label}</Link>)}
+        </nav>
+        <div className="ml-auto flex items-center lg:ml-0">
+          <button type="button" className={iconButton} onClick={() => setSearchOpen(true)} aria-label="Search"><Icon name="search" /></button>
+          <span className="hidden sm:block"><ThemeButton /></span>
+          <Link to={user ? '/account' : '/login'} className={`${iconButton} hidden lg:grid`} aria-label={user ? 'My account' : 'Log in'}><Icon name="user" /></Link>
+          <Link to="/wishlist" className={`${iconButton} hidden lg:grid`} aria-label={`Wishlist, ${items.length} saved`}><Icon name="heart" /><Count n={items.length} /></Link>
+          <button type="button" data-cart-target className={`${iconButton} -mr-2`} onClick={() => setCartOpen(true)} aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}><Icon name="bag" /><Count n={count} /></button>
+        </div>
+      </div>
+      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu">
+        {/* Following any link closes the menu. */}
+        <div onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setMenu(false); }}>
+          <nav aria-label="Menu" className="flex flex-col">{links.map((l) => <Link key={l.to} to={l.to} className="py-2.5 font-display text-[28px] leading-tight font-semibold">{l.label}</Link>)}</nav>
+          <nav aria-label="Help" className="mt-6 grid border-t border-line pt-4">
+            {[['/track', 'Track an order'], ['/contact', 'Contact'], ...(site?.pages ?? []).filter((p) => p.slug !== 'about').map((p) => [p.slug === 'contact' ? '/contact' : `/${p.slug}`, p.title])].filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i).map(([to, label]) => <Link key={to} to={to!} className="flex min-h-11 items-center">{label}</Link>)}
+          </nav>
+          <div className="mt-4 flex items-center justify-between border-t border-line pt-4"><span>Theme</span><ThemeButton /></div>
+        </div>
+      </Sheet>
+    </header>
+  );
+}
+
+const tabs: { to: string; label: string; icon: IconName }[] = [
+  { to: '/', label: 'Home', icon: 'home' }, { to: '/shop', label: 'Shop', icon: 'grid' }, { to: '/wishlist', label: 'Wishlist', icon: 'heart' }, { to: '/cart', label: 'Cart', icon: 'bag' }, { to: '/account', label: 'Account', icon: 'user' },
+];
+export function TabBar() {
+  const { count } = useCart();
+  const { items } = useWishlist();
+  return (
+    <nav aria-label="Tabs" className="tabbar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[var(--safe-b)] lg:hidden">
+      <ul className="grid h-[60px] grid-cols-5">
+        {tabs.map((t) => <li key={t.to}>
+          <NavLink to={t.to} end={t.to === '/'} className={({ isActive }) => `relative flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold ${isActive ? 'text-accent' : 'text-muted'}`}>
+            {({ isActive }) => <><span className="relative grid h-7 w-11 place-items-center"><Icon name={t.icon} filled={isActive && t.icon === 'heart'} /><span className="absolute -top-1.5 right-0 size-6">{t.to === '/cart' ? <Count n={count} /> : t.to === '/wishlist' ? <Count n={items.length} /> : null}</span></span>{t.label}</>}
+          </NavLink>
+        </li>)}
+      </ul>
+    </nav>
+  );
+}
