@@ -369,6 +369,13 @@
               ]
             }
           },
+          "variantId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "stock": {
             "type": "number"
           },
@@ -398,6 +405,7 @@
           "mrpPaise",
           "images",
           "colours",
+          "variantId",
           "stock",
           "isSample",
           "newArrival",

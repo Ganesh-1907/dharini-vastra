@@ -35,7 +35,7 @@ function Row({ line, compact, cart }: { line: Line; compact?: boolean; cart: Ret
         <Link to={to} className="leading-snug font-semibold hover:underline">{line.name}</Link>
         <p className="text-sm text-muted">{choiceText(line)}</p>
         <div className="mt-1"><Price price={line.unitPricePaise} mrp={line.unitMrpPaise} /></div>
-        {line.isSample && <p className="mt-1 text-sm font-semibold">This is a sample and is not for sale.</p>}
+        {line.isSample && <p className="mt-1 text-sm font-semibold">Sample item. It will not be delivered.</p>}
         {out && <p className="mt-1 text-sm font-semibold text-danger">Out of stock. {line.saved ? 'Open the item to ask for an alert.' : 'Remove it or save it for later to check out.'}</p>}
         {line.problem === 'not_enough' && !line.saved && (
           <p className="mt-1 text-sm font-semibold text-danger">

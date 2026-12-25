@@ -47,6 +47,20 @@ test('a guest fills a cart, changes it, and keeps it after logging in', async ({
   await expect(page.getByText(/crepe silk/i)).toHaveCount(0);
 });
 
+test('a saree goes into the cart straight from its card', async ({ page }) => {
+  await page.goto('/shop');
+  await page.getByRole('button', { name: 'Add to cart: Crepe silk' }).click();
+  await expect(page.getByText('Added to your cart.')).toBeVisible();
+  await page.goto('/cart');
+  await expect(page.getByRole('link', { name: 'Crepe silk' }).last()).toBeVisible();
+  await page.goto('/shop');
+  await page.getByRole('button', { name: 'Add to cart: Brocade half saree' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /In stock|left/ }).first().click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goto('/cart');
+  await expect(page.getByRole('link', { name: 'Brocade half saree' }).last()).toBeVisible();
+});
+
 test('a declined payment can be tried again', async ({ page, request }) => {
   const token = await customerToken(request);
   const { variants } = await api(request, 'get', '/products/weekday-cotton');

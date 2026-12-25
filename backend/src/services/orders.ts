@@ -73,7 +73,6 @@ export async function placeOrder(input: PlaceOrderInput): Promise<string> {
       if (!cartItems.length) throw badRequest('Your cart is empty.', 'cart_empty');
       const lines = await describeLines(tx, cartItems);
       const bad = lines.find((l) => l.problem);
-      if (bad?.isSample) throw new AppError(409, 'sample', `${bad.name} is a sample and is not for sale. Please remove it from your cart.`);
       if (bad) throw soldOut(bad.name, bad.available);
       const cod = input.paymentMethod === 'COD';
       const q = await quote(tx, { lines, couponCode: input.couponCode, pincode: address.pincode, userId: input.userId, cod });

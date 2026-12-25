@@ -8,7 +8,7 @@ export default function CartPage() {
   const { cart, lines, saved, count, isError, error, refetch } = useCart();
   const user = useSession((s) => s.user);
   const navigate = useNavigate();
-  const stopped = lines.some((l) => l.problem || l.isSample);
+  const stopped = lines.some((l) => l.problem);
   return (
     <div className="container-page py-8 lg:py-14">
       <Meta title="Your cart" />

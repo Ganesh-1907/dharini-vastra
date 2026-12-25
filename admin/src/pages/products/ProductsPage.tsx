@@ -63,7 +63,7 @@ function SamplesNotice({ total }: { total: number }) {
   };
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold bg-surface px-4 py-3">
-      <p>{count(total, 'sample product')} in the store. Customers can see samples but cannot order them.</p>
+      <p>{count(total, 'sample product')} in the store. Customers can order samples to try the store, but are told they will not be delivered. Delete them before you open.</p>
       <Button look="danger-outline" busy={remove.isPending} onClick={() => void ask()}>Delete all samples ({number(total)})</Button>
     </div>
   );

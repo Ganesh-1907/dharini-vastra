@@ -26,8 +26,7 @@ export async function describeLines(tx: Tx, lines: CartLineInput[]) {
     const v = byId.get(l.variantId);
     if (!v) return [];
     const p = v.product;
-    // Samples only show how the shop looks. Nobody can buy one, on the site or through the API.
-    const onSale = v.active && p.status === 'PUBLISHED' && !p.isSample;
+    const onSale = v.active && p.status === 'PUBLISHED';
     const available = onSale ? v.stock : 0;
     const image = p.images.find((i) => i.colour === v.colour) ?? p.images[0];
     return [{
@@ -78,7 +77,6 @@ export async function setCartItem(userId: string, variantId: string, change: { q
   const saved = change.saved ?? (change.add ? false : existing?.saved ?? false);
   const base = existing && !existing.saved ? existing.quantity : 0;
   const quantity = change.quantity ?? (change.add ? base + change.add : existing?.quantity ?? 1);
-  if (!saved && line.isSample) throw new AppError(409, 'sample', 'This is a sample and is not for sale.');
   if (!saved && line.available === 0) throw new AppError(409, 'out_of_stock', 'This item is out of stock.');
   if (!saved && quantity > line.maxQuantity)
     throw new AppError(409, 'not_enough', line.available < MAX_PER_ITEM

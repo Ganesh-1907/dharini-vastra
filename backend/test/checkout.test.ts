@@ -239,14 +239,14 @@ describe('online payment', () => {
 });
 
 describe('samples', () => {
-  it('cannot be added, merged into an order, or bought through the API', async () => {
+  it('can be bought like any other product, so the store can be tried out', async () => {
     const b = await customer();
     const s = await product({ stock: 5 });
-    await b.call('post', '/cart/items', { variantId: s.variant.id, quantity: 1 });
     await db.product.update({ where: { id: s.product.id }, data: { isSample: true } });
-    await b.call('post', '/cart/items', { variantId: s.variant.id, quantity: 1 }, 409);
-    const r = await b.call('post', '/orders', { addressId: b.address.id, paymentMethod: 'COD', idempotencyKey: crypto.randomUUID(), expectedTotalPaise: 5000_00 }, 409);
-    expect(r.error.code).toBe('sample');
-    expect(await db.order.count()).toBe(0);
+    const card = (await b.call('get', '/products')).items[0];
+    expect(card).toMatchObject({ isSample: true, variantId: s.variant.id });
+    const o = await checkout(b, card.variantId);
+    expect(o.number).toBeTruthy();
+    expect(await stockOf(s.variant.id)).toBe(4);
   });
 });

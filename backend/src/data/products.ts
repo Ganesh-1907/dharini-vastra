@@ -16,7 +16,7 @@ export function toCard(p: CardRow): z.input<typeof ProductCard> {
   return {
     id: p.id, slug: p.slug, name: p.name, category: p.category.name, fabric: p.fabric.name, pricePaise: p.pricePaise, mrpPaise: p.mrpPaise,
     images: p.images.slice(0, 2).map((i) => ({ url: i.url, alt: i.alt || p.name })), colours, stock: p.variants.reduce((a, v) => a + v.stock, 0),
-    isSample: p.isSample, newArrival: p.newArrival, rating: ratingOf(p.reviews), reviewCount: p.reviews.length,
+    variantId: p.variants.length === 1 ? p.variants[0]!.id : null, isSample: p.isSample, newArrival: p.newArrival, rating: ratingOf(p.reviews), reviewCount: p.reviews.length,
   };
 }
 export const toGroup = (g: z.input<typeof Group>) => g;

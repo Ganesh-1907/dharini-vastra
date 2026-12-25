@@ -6185,6 +6185,8 @@ export interface components {
                 name: string;
                 hex: string;
             }[];
+            /** Format: uuid */
+            variantId: string | null;
             stock: number;
             isSample: boolean;
             newArrival: boolean;

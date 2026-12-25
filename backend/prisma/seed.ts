@@ -63,7 +63,7 @@ if (!(await db.product.count({ where: { isSample: true } }))) {
       }
       const half = s.category === 'half-sarees';
       const input = ProductInput.parse({
-        name: s.name, description: 'This is a sample listing that shows how a product page looks. It is not for sale, and the photo is a stand-in. Delete all samples from the admin panel when your own sarees are ready.',
+        name: s.name, description: 'This is a sample listing that shows how a product page looks. The photo is a stand-in. Delete all samples from the admin panel when your own sarees are ready.',
         categoryId: await id('category', s.category), fabricId: await id('fabric', s.fabric), occasionIds: await Promise.all(s.occasions.map((o) => id('occasion', o))),
         pricePaise: s.price * 100, mrpPaise: s.mrp * 100, costPaise: Math.round(s.price * 60), workType: s.work, washCare: s.fabric === 'cotton' ? 'Hand wash separately in cold water' : 'Dry clean only',
         lengthCm: half ? 250 : 550, blouseIncluded: true, blouseLengthCm: 80, blouseNote: half ? 'Blouse fabric included with unstitched sets' : 'Unstitched, attached to the saree', status: 'PUBLISHED', [SHELVES[s.shelf].mark]: true, images,

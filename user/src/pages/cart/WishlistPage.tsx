@@ -1,10 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call, client, messageOf, type Schemas } from '@/api/client';
+import { ChooseVariant } from '@/components/ChooseVariant';
 import { CardSkeleton, ProductCard } from '@/components/ProductCard';
-import { Button, Empty, Failed, LinkButton, Meta, Sheet } from '@/components/ui';
+import { Button, Empty, Failed, LinkButton, Meta } from '@/components/ui';
 import { useCart, useWishlist } from '@/hooks/data';
-import { choiceText } from '@/lib/format';
 import { useUi } from '@/stores/ui';
 
 const grid = 'mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6';
@@ -42,27 +42,14 @@ export default function WishlistPage() {
               <ul className={grid}>
                 {wishlist.items.map((p) => (
                   <li key={p.id} className="flex flex-col">
-                    <div className="flex-1"><ProductCard product={p} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" /></div>
-                    {p.isSample ? null : p.stock === 0 ? <LinkButton look="outline" to={`/product/${p.slug}`} className="mt-3 w-full px-2">Notify me</LinkButton>
+                    <div className="flex-1"><ProductCard buy={false} product={p} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" /></div>
+                    {p.stock === 0 ? <LinkButton look="outline" to={`/product/${p.slug}`} className="mt-3 w-full px-2">Notify me</LinkButton>
                       : <Button look="outline" className="mt-3 w-full px-2" busy={open.isPending && open.variables === p.slug} onClick={() => open.mutate(p.slug)}>Move to cart</Button>}
                   </li>
                 ))}
               </ul>
             )}
-      <Sheet open={!!choosing} onClose={() => setChoosing(null)} title="Choose one" side="center">
-        <p className="mb-4 text-muted">{choosing?.name}</p>
-        <ul className="space-y-2">
-          {choosing?.variants.map((v) => (
-            <li key={v.id}>
-              <button type="button" disabled={v.stock === 0 || add.isPending} onClick={() => void put(choosing, v.id)} className="flex min-h-12 w-full items-center gap-3 rounded-sm border border-muted/60 px-4 text-left hover:border-ink disabled:opacity-50">
-                <span className="size-6 rounded-full border border-line" style={{ background: v.colourHex }} aria-hidden="true" />
-                <span className="flex-1 font-semibold">{choiceText(v)}</span>
-                <span className="text-sm text-muted">{v.stock === 0 ? 'Out of stock' : v.lowStock ? `Only ${v.stock} left` : 'In stock'}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </Sheet>
+      <ChooseVariant product={choosing} busy={add.isPending} onClose={() => setChoosing(null)} onChoose={(p, id) => void put(p, id)} />
     </div>
   );
 }

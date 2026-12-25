@@ -69,7 +69,7 @@ function View({ product: p, wanted }: { product: Detail; wanted: string | null }
   const out = stock === 0;
   const max = variant ? Math.min(10, variant.stock) : 10;
   const quantity = Math.max(1, Math.min(wish, max));
-  const buyable = !p.isSample && !out;
+  const buyable = !out;
 
   useEffect(() => {
     if (!buttons.current) return;
@@ -145,21 +145,18 @@ function View({ product: p, wanted }: { product: Detail; wanted: string | null }
           )}
           {options.length === 1 && kind !== 'NOT_APPLICABLE' && variant && <p className="text-[15px]"><span className="font-semibold">Set:</span> {choiceText({ ...variant, colour: '' })}{kind === 'STITCHED' && <Button look="quiet" className="ml-4 min-h-11" onClick={() => setGuide(true)}>Size guide</Button>}</p>}
 
-          {p.isSample ? (
-            <div className="border-l-2 border-gold pl-4"><p className="font-semibold">This is a sample, not a real product.</p><p className="text-muted">It shows how a saree will look in the store and cannot be bought.</p><LinkButton to="/shop" look="quiet">See all sarees</LinkButton></div>
-          ) : (
-            <div>
-              <p role="status" className={`mb-4 font-semibold ${out ? 'text-danger' : variant?.lowStock ? 'text-accent' : 'text-success'}`}>{out ? 'Out of stock' : variant?.lowStock ? `Only ${variant.stock} left` : 'In stock'}</p>
-              {out ? (variant ?? options[0]) && (variant || options.length === 1 ? <NotifyMe key={(variant ?? options[0]!).id} variantId={(variant ?? options[0]!).id} choice={choiceText(variant ?? options[0]!)} /> : <p>Choose a size to get an alert when it is back.</p>) : (
-                <div ref={buttons} className="grid grid-cols-2 gap-3 sm:grid-cols-[auto_1fr_1fr]">
-                  <div className="col-span-2 flex items-center gap-3 sm:col-span-1"><Stepper value={quantity} max={max} onChange={setWish} label="Quantity" /></div>
-                  <Button look="outline" className="px-3" busy={add.isPending} onClick={() => void put('stay')}>Add to cart</Button>
-                  <Button className="px-3" disabled={add.isPending} onClick={() => void put('checkout')}>Buy now</Button>
-                </div>
-              )}
-            </div>
-          )}
-          {!p.isSample && <DeliveryCheck amountPaise={p.pricePaise * quantity} />}
+          <div>
+            <p role="status" className={`mb-4 font-semibold ${out ? 'text-danger' : variant?.lowStock ? 'text-accent' : 'text-success'}`}>{out ? 'Out of stock' : variant?.lowStock ? `Only ${variant.stock} left` : 'In stock'}</p>
+            {out ? (variant ?? options[0]) && (variant || options.length === 1 ? <NotifyMe key={(variant ?? options[0]!).id} variantId={(variant ?? options[0]!).id} choice={choiceText(variant ?? options[0]!)} /> : <p>Choose a size to get an alert when it is back.</p>) : (
+              <div ref={buttons} className="grid grid-cols-2 gap-3 sm:grid-cols-[auto_1fr_1fr]">
+                <div className="col-span-2 flex items-center gap-3 sm:col-span-1"><Stepper value={quantity} max={max} onChange={setWish} label="Quantity" /></div>
+                <Button look="outline" className="px-3" busy={add.isPending} onClick={() => void put('stay')}>Add to cart</Button>
+                <Button className="px-3" disabled={add.isPending} onClick={() => void put('checkout')}>Buy now</Button>
+              </div>
+            )}
+          </div>
+          {p.isSample && <p className="border-l-2 border-gold pl-4 text-muted"><strong className="text-ink">Sample item.</strong> You can order it to try the store, but it will not be delivered.</p>}
+          <DeliveryCheck amountPaise={p.pricePaise * quantity} />
           <Details product={p} />
         </div>
       </div>

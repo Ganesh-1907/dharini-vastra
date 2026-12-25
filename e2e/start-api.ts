@@ -24,12 +24,6 @@ const env = { ...process.env, ...apiEnv };
 execFileSync('npx', ['prisma', 'migrate', 'deploy'], { cwd: backend, env, stdio: 'inherit' });
 execFileSync('npx', ['tsx', 'prisma/seed.ts'], { cwd: backend, env, stdio: 'inherit' });
 
-// Samples cannot be bought, so here they become ordinary products.
-const seeded = new Client({ connectionString: DATABASE_URL });
-await seeded.connect();
-await seeded.query('UPDATE "Product" SET "isSample" = false');
-await seeded.end();
-
 const api = spawn(process.execPath, ['--import', 'tsx', 'src/server.ts'], { cwd: backend, env, stdio: 'inherit' });
 for (const signal of ['SIGTERM', 'SIGINT'] as const) process.on(signal, () => api.kill(signal));
 api.on('exit', (code) => process.exit(code ?? 0));

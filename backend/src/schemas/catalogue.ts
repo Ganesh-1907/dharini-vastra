@@ -19,7 +19,8 @@ export const GroupInput = z.object({
 export const ProductCard = z.object({
   id: Id, slug: z.string(), name: z.string(), category: z.string(), fabric: z.string(), pricePaise: Paise, mrpPaise: Paise,
   images: z.array(z.object({ url: z.string(), alt: z.string() })), colours: z.array(z.object({ name: z.string(), hex: z.string() })),
-  stock: z.number(), isSample: z.boolean(), newArrival: z.boolean(), rating: z.number().nullable(), reviewCount: z.number(),
+  /** Filled when there is only one choice, so a card can add it to the cart directly. */
+  variantId: Id.nullable(), stock: z.number(), isSample: z.boolean(), newArrival: z.boolean(), rating: z.number().nullable(), reviewCount: z.number(),
 }).openapi('ProductCard');
 
 export const PublicVariant = z.object({

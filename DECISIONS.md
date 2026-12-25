@@ -56,7 +56,7 @@ One line each. Change any of these if the owner prefers something else.
 - Share tags are written into the page by the backend when `WEB_DIST_DIR` is set, because many apps do not run scripts.
 
 ## Testing and later choices
-- Sample products can be browsed but not bought. The browser tests turn them into ordinary products in their own database only.
+- Sample products can be ordered, at the owner's request, so the whole store can be tried. The product page and cart say that samples are not delivered.
 - Browser tests live in `e2e/`, a folder beside the three apps, with their own ports and database.
 - The courier and tracking number can be corrected after dispatch, because typing mistakes are common.
 - `effect` and `mysql2` are pinned through package overrides to clear security warnings in Prisma's tools.
@@ -92,3 +92,4 @@ One line each. Change any of these if the owner prefers something else.
 - Payment messages from Razorpay are refused until RAZORPAY_WEBHOOK_SECRET is set, so nobody can fake one.
 - A store can go live without an SMS service (`SMS_PROVIDER=off`). Sign-up and codes then work by email only.
 - An admin reset request answers before the email is sent, so the timing does not show which emails have access.
+- Product cards have an Add to cart button. When there is a colour or size to pick, it asks first.
